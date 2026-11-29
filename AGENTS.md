@@ -1,0 +1,30 @@
+# AGENTS.md: Win Metta MLR (`winmetta/mlr`)
+
+This repository defines **MLR (Myanmar Lossless Romanization)** — the human-readable standard, machine-readable JSON spec, language-agnostic conformance test vectors, and the `@winmetta/mlr` TypeScript codec and fuzzy IME.
+
+Read [../.github/AGENTS.md](../.github/AGENTS.md) for organization-wide rules and [spec/SPEC.md](spec/SPEC.md) for the MLR standard.
+
+## 1. Repository Layout
+
+- `spec/SPEC.md`: Human-readable MLR specification (`v1.0.0`).
+- `spec/mlr-spec.json`: Single source of truth for consonants, medials, Grade 1–2 rhymes, round-trip separator rules, and tall-`ါ` / canonical Unicode normalization.
+- `spec/test-vectors.json`: Language-agnostic test cases shared across implementations.
+- `packages/ts/`: Reference TypeScript package (`@winmetta/mlr`).
+
+## 2. Commands
+
+Run inside `packages/ts/`:
+
+```bash
+npm install
+npm test        # Vitest conformance suite (reads spec/test-vectors.json)
+npm run typecheck
+npm run build
+```
+
+## 3. Conventions & Guardrails
+
+- **Spec-driven:** Keep `spec/mlr-spec.json`, `spec/test-vectors.json`, and `packages/ts/` in sync. Never hardcode lookup tables that diverge from `spec/mlr-spec.json`.
+- **Strict Myanmar Unicode (`U+1000`–`U+109F`):** All Myanmar strings in `spec/` and `packages/ts/` must be valid NFC Myanmar Unicode in canonical storage order (follow the `burmese-pali-orthography` skill). Never emit Zawgyi codepoints.
+- **Bijectivity invariant:** Every change to `codec.ts` or `mlr-spec.json` must preserve `decode(encode(unicode)) === unicode` for canonical Myanmar/Pāḷi text.
+- **Tooling & commits:** Use `mise` (`mise.toml` pins Node `24`), Conventional Commits, and run `local-change-review` before committing.

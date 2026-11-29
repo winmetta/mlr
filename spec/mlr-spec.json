@@ -1,0 +1,437 @@
+{
+  "meta": {
+    "name": "MLR",
+    "fullName": "Myanmar Lossless Romanization",
+    "version": "1.0.0",
+    "vowelCarrier": "အ",
+    "syllableSeparator": "'",
+    "toneModifiers": {
+      "creaky": ["."],
+      "high": [":", ";"]
+    },
+    "escapeKeys": {
+      "asat": ["\\", "f"],
+      "virama": "+",
+      "kinzi": "ng+",
+      "anusvara": "M"
+    }
+  },
+  "consonants": {
+    "explicit": {
+      "k": "က",
+      "kh": "ခ",
+      "g": "ဂ",
+      "gh": "ဃ",
+      "ng": "င",
+      "s": "စ",
+      "c": "စ",
+      "hs": "ဆ",
+      "z": "ဇ",
+      "zh": "ဈ",
+      "Ny": "ဉ",
+      "NY": "ဉ",
+      "ny": "ည",
+      "T": "ဋ",
+      "Ht": "ဌ",
+      "HT": "ဌ",
+      "D": "ဍ",
+      "Dh": "ဎ",
+      "DH": "ဎ",
+      "N": "ဏ",
+      "t": "တ",
+      "ht": "ထ",
+      "d": "ဒ",
+      "dh": "ဓ",
+      "n": "န",
+      "p": "ပ",
+      "ph": "ဖ",
+      "hp": "ဖ",
+      "v": "ဗ",
+      "B": "ဗ",
+      "bh": "ဘ",
+      "m": "မ",
+      "y": "ယ",
+      "r": "ရ",
+      "l": "လ",
+      "w": "ဝ",
+      "th": "သ",
+      "h": "ဟ",
+      "L": "ဠ",
+      "A": "အ",
+      "a.": "အ"
+    },
+    "fuzzy": {
+      "k": ["က"],
+      "kh": ["ခ"],
+      "g": ["ဂ", "ဃ"],
+      "ng": ["င"],
+      "s": ["စ", "ဆ"],
+      "hs": ["ဆ"],
+      "z": ["ဇ", "ဈ"],
+      "ny": ["ည", "ဉ"],
+      "t": ["တ", "ဋ"],
+      "ht": ["ထ", "ဌ"],
+      "d": ["ဒ", "ဓ", "ဍ", "ဎ"],
+      "n": ["န", "ဏ"],
+      "p": ["ပ"],
+      "ph": ["ဖ"],
+      "hp": ["ဖ"],
+      "b": ["ဘ", "ဗ"],
+      "m": ["မ"],
+      "y": ["ယ", "ရ"],
+      "r": ["ရ", "ယ"],
+      "l": ["လ", "ဠ"],
+      "w": ["ဝ"],
+      "th": ["သ"],
+      "h": ["ဟ"]
+    }
+  },
+  "medials": {
+    "postConsonant": {
+      "y": ["ျ", "ြ"],
+      "r": ["ြ", "ျ"],
+      "w": ["ွ"],
+      "yw": ["ျွ", "ြွ"],
+      "rw": ["ြွ", "ျွ"]
+    },
+    "preConsonantOnsets": {
+      "hng": ["ငှ"],
+      "hny": ["ညှ"],
+      "hn": ["နှ"],
+      "hm": ["မှ"],
+      "hl": ["လှ"],
+      "hw": ["ဝှ"],
+      "sh": ["ရှ", "ယှ", "လျှ"],
+      "hmy": ["မျှ", "မြှ"],
+      "hmr": ["မြှ", "မျှ"],
+      "hly": ["လျှ"],
+      "hngr": ["ငြှ"],
+      "hmw": ["မွှ"],
+      "hnw": ["နွှ"],
+      "shw": ["ရွှ"],
+      "hlw": ["လွှ"],
+      "hnyw": ["ညွှ"],
+      "hmrw": ["မြွှ"],
+      "chy": ["ချ", "ခြ"],
+      "chr": ["ခြ", "ချ"],
+      "chyw": ["ချွ", "ခြွ"],
+      "chrw": ["ခြွ", "ချွ"]
+    }
+  },
+  "rhymes": {
+    "openAndNasal": {
+      "a": {
+        "lesson": "G1-L1",
+        "creaky": [""],
+        "low": ["ာ"],
+        "high": ["ား"],
+        "highAlias": ["aa"]
+      },
+      "i": {
+        "lesson": "G1-L2",
+        "creaky": ["ိ"],
+        "low": ["ီ"],
+        "high": ["ီး"],
+        "highAlias": ["ii"]
+      },
+      "u": {
+        "lesson": "G1-L3",
+        "creaky": ["ု"],
+        "low": ["ူ"],
+        "high": ["ူး"],
+        "highAlias": ["uu"],
+        "independent": {
+          "creaky": ["ဥ"],
+          "low": ["ဦ"],
+          "high": ["ဦး"]
+        }
+      },
+      "e": {
+        "lesson": "G1-L4",
+        "aliases": ["ay"],
+        "creaky": ["ေ့"],
+        "low": ["ေ"],
+        "high": ["ေး"],
+        "highAlias": ["ee"],
+        "independent": {
+          "low": ["ဧ"]
+        }
+      },
+      "ae": {
+        "lesson": "G1-L5",
+        "creaky": ["ဲ့", "ယ့်"],
+        "low": ["ယ်"],
+        "high": ["ဲ"]
+      },
+      "aw": {
+        "lesson": "G1-L6",
+        "creaky": ["ော့"],
+        "low": ["ော်"],
+        "high": ["ော"],
+        "independent": {
+          "low": ["ဪ"],
+          "high": ["ဩ"]
+        }
+      },
+      "an": {
+        "lesson": "G1-L7",
+        "creaky": ["န့်", "မ့်", "ံ့"],
+        "low": ["န်", "မ်", "ံ"],
+        "high": ["န်း", "မ်း", "ံး"]
+      },
+      "am": {
+        "lesson": "G1-L7",
+        "explicitOnly": true,
+        "creaky": ["မ့်"],
+        "low": ["မ်"],
+        "high": ["မ်း"]
+      },
+      "aM": {
+        "lesson": "G1-L7",
+        "explicitOnly": true,
+        "creaky": ["ံ့"],
+        "low": ["ံ"],
+        "high": ["ံး"]
+      },
+      "o": {
+        "lesson": "G1-L8",
+        "creaky": ["ို့"],
+        "low": ["ို", "ိုယ်"],
+        "high": ["ိုး"]
+      },
+      "oy": {
+        "lesson": "G1-L8",
+        "creaky": ["ိုယ့်"],
+        "low": ["ိုယ်"],
+        "high": []
+      },
+      "in": {
+        "lesson": "G2-L1",
+        "creaky": ["င့်", "ဉ့်"],
+        "low": ["င်", "ဉ်"],
+        "high": ["င်း", "ဉ်း"]
+      },
+      "ing": {
+        "lesson": "G2-L1",
+        "explicitOnly": true,
+        "creaky": ["င့်"],
+        "low": ["င်"],
+        "high": ["င်း"]
+      },
+      "iny": {
+        "lesson": "G2-L1",
+        "explicitOnly": true,
+        "creaky": ["ဉ့်"],
+        "low": ["ဉ်"],
+        "high": ["ဉ်း"]
+      },
+      "aung": {
+        "lesson": "G2-L2",
+        "creaky": ["ောင့်"],
+        "low": ["ောင်"],
+        "high": ["ောင်း"]
+      },
+      "aing": {
+        "lesson": "G2-L3",
+        "creaky": ["ိုင့်"],
+        "low": ["ိုင်"],
+        "high": ["ိုင်း"]
+      },
+      "ein": {
+        "lesson": "G2-L4",
+        "creaky": ["ိန့်", "ိမ့်"],
+        "low": ["ိန်", "ိမ်"],
+        "high": ["ိန်း", "ိမ်း"]
+      },
+      "eim": {
+        "lesson": "G2-L4",
+        "explicitOnly": true,
+        "creaky": ["ိမ့်"],
+        "low": ["ိမ်"],
+        "high": ["ိမ်း"]
+      },
+      "on": {
+        "lesson": "G2-L5",
+        "aliases": ["oun"],
+        "creaky": ["ုံ့", "ုန့်"],
+        "low": ["ုံ", "ုန်"],
+        "high": ["ုံး", "ုန်း"]
+      },
+      "oM": {
+        "lesson": "G2-L5",
+        "explicitOnly": true,
+        "creaky": ["ုံ့"],
+        "low": ["ုံ"],
+        "high": ["ုံး"]
+      },
+      "un": {
+        "lesson": "G2-L5",
+        "explicitOnly": true,
+        "creaky": ["ုန့်"],
+        "low": ["ုန်"],
+        "high": ["ုန်း"]
+      },
+      "wun": {
+        "lesson": "G2-L6",
+        "aliases": ["wan"],
+        "creaky": ["ွန့်", "ွမ့်"],
+        "low": ["ွန်", "ွမ်"],
+        "high": ["ွန်း", "ွမ်း"]
+      },
+      "wum": {
+        "lesson": "G2-L6",
+        "explicitOnly": true,
+        "creaky": ["ွမ့်"],
+        "low": ["ွမ်"],
+        "high": ["ွမ်း"]
+      }
+    },
+    "stopped": {
+      "et": {
+        "lesson": "G2-L7",
+        "aliases": ["ak"],
+        "finals": ["က်"]
+      },
+      "auk": {
+        "lesson": "G2-L8",
+        "finals": ["ောက်"]
+      },
+      "aik": {
+        "lesson": "G2-L9",
+        "finals": ["ိုက်"]
+      },
+      "it": {
+        "lesson": "G2-L10",
+        "finals": ["စ်"]
+      },
+      "at": {
+        "lesson": "G2-L11",
+        "finals": ["တ်", "ပ်"]
+      },
+      "ap": {
+        "lesson": "G2-L11",
+        "explicitOnly": true,
+        "finals": ["ပ်"]
+      },
+      "wut": {
+        "lesson": "G2-L12",
+        "aliases": ["wat"],
+        "finals": ["ွတ်", "ွပ်"]
+      },
+      "wup": {
+        "lesson": "G2-L12",
+        "explicitOnly": true,
+        "finals": ["ွပ်"]
+      },
+      "eik": {
+        "lesson": "G2-L13",
+        "finals": ["ိတ်", "ိပ်"]
+      },
+      "eip": {
+        "lesson": "G2-L13",
+        "explicitOnly": true,
+        "finals": ["ိပ်"]
+      },
+      "ok": {
+        "lesson": "G2-L14",
+        "aliases": ["ouk"],
+        "finals": ["ုတ်", "ုပ်"]
+      },
+      "op": {
+        "lesson": "G2-L14",
+        "aliases": ["oup"],
+        "explicitOnly": true,
+        "finals": ["ုပ်"]
+      }
+    },
+    "specialWords": {
+      "ywe.": ["၍"]
+    }
+  },
+  "roundTrip": {
+    "separator": "'",
+    "insertSeparatorWhen": [
+      {
+        "rule": "BARE_CONSONANT_BEFORE_MEDIAL_OR_DIGRAPH",
+        "description": "Prevents a bare consonant from merging with the next syllable's onset into a medial or digraph.",
+        "examples": [
+          {
+            "unicode": "ကရုဏာ",
+            "explicit": "k'ru.Na",
+            "withoutSeparator": "kru.Na (ကြုဏာ)"
+          },
+          {
+            "unicode": "ကဟ",
+            "explicit": "k'h",
+            "withoutSeparator": "kh (ခ)"
+          },
+          {
+            "unicode": "ကဝ",
+            "explicit": "k'w",
+            "withoutSeparator": "kw (ကွ)"
+          }
+        ]
+      },
+      {
+        "rule": "OPEN_VOWEL_BEFORE_FINAL_CONSONANT",
+        "description": "Prevents an open vowel from greedily absorbing the next syllable's initial consonant as a nasal or stopped final.",
+        "examples": [
+          {
+            "unicode": "ဌာန",
+            "explicit": "Hta'n",
+            "withoutSeparator": "Htan (ဌန်)"
+          },
+          {
+            "unicode": "ကာမ",
+            "explicit": "ka'm",
+            "withoutSeparator": "kam (ကမ်)"
+          },
+          {
+            "unicode": "ကာတ",
+            "explicit": "ka't",
+            "withoutSeparator": "kat (ကတ်)"
+          }
+        ]
+      },
+      {
+        "rule": "VOWEL_BEFORE_VOWEL_CARRIER",
+        "description": "Prevents two adjacent vowels from merging into a diphthong or high-tone double-vowel alias.",
+        "examples": [
+          {
+            "unicode": "ကာအ",
+            "explicit": "ka'a.",
+            "withoutSeparator": "kaa. (ကား + .)"
+          },
+          {
+            "unicode": "ကာအု",
+            "explicit": "ka'u.",
+            "withoutSeparator": "kau. (ambiguous)"
+          }
+        ]
+      }
+    ],
+    "stripSeparatorOnDecode": true
+  },
+  "normalization": {
+    "tallAaConsonants": ["ခ", "ဂ", "င", "ဒ", "ပ", "ဝ"],
+    "tallAaBlockedByMedials": ["ျ", "ြ", "ွ", "ှ"],
+    "tallAaMap": {
+      "ာ": "ါ",
+      "ော": "ေါ"
+    },
+    "canonicalCodepointOrder": [
+      "CONSONANT",
+      "MEDIAL_YA_RA",
+      "MEDIAL_WA",
+      "MEDIAL_HA",
+      "VOWEL_E",
+      "VOWEL_I_U",
+      "VOWEL_AA_AI",
+      "ANUSVARA",
+      "FINAL_CONSONANT",
+      "ASAT",
+      "DOT_BELOW",
+      "VISARGA"
+    ]
+  }
+}

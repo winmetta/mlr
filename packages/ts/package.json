@@ -1,0 +1,46 @@
+{
+  "name": "@winmetta/mlr",
+  "version": "1.0.0",
+  "description": "Myanmar Lossless Romanization (MLR) — 100% bijective codec and fuzzy IME for Burmese and Pali Unicode",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "myanmar",
+    "burmese",
+    "pali",
+    "romanization",
+    "transliteration",
+    "ime",
+    "unicode",
+    "mlr",
+    "winmetta"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/winmetta/mlr.git",
+    "directory": "packages/ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

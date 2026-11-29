@@ -1,0 +1,429 @@
+import {
+  ASAT,
+  DOT_BELOW,
+  KINZI_UNICODE,
+  MEDIAL_CHARS,
+  VIRAMA,
+  VISARGA,
+  VOWEL_CARRIER,
+  applyTallAa,
+  normalizeTallAaToShort,
+  spec,
+} from "./spec.js";
+
+interface RhymeDecodeEntry {
+  key: string;
+  unicode: string;
+  endsInConsonant: boolean;
+}
+
+interface RhymeEncodeEntry {
+  unicode: string;
+  key: string;
+}
+
+interface DecodeStep {
+  unicode: string;
+  nextPos: number;
+}
+
+interface EncodeToken {
+  mlr: string;
+  unicode: string;
+}
+
+// Canonical explicit consonant key per Unicode consonant (first key in spec wins)
+const CONSONANT_TO_EXPLICIT = new Map<string, string>();
+for (const [key, ch] of Object.entries(spec.consonants.explicit)) {
+  if (!CONSONANT_TO_EXPLICIT.has(ch)) {
+    CONSONANT_TO_EXPLICIT.set(ch, key);
+  }
+}
+
+const EXPLICIT_CONSONANT_KEYS = Object.keys(spec.consonants.explicit).sort(
+  (a, b) => b.length - a.length,
+);
+
+const PRE_ONSET_TO_UNICODE = new Map<string, string>();
+const UNICODE_TO_PRE_ONSET = new Map<string, string>();
+for (const [key, list] of Object.entries(spec.medials.preConsonantOnsets)) {
+  if (list.length > 0) {
+    PRE_ONSET_TO_UNICODE.set(key, list[0]);
+    if (!UNICODE_TO_PRE_ONSET.has(list[0])) {
+      UNICODE_TO_PRE_ONSET.set(list[0], key);
+    }
+  }
+}
+const PRE_ONSET_KEYS = Array.from(PRE_ONSET_TO_UNICODE.keys()).sort(
+  (a, b) => b.length - a.length,
+);
+
+const POST_MEDIAL_TO_UNICODE = new Map<string, string>();
+const UNICODE_TO_POST_MEDIAL = new Map<string, string>();
+for (const [key, list] of Object.entries(spec.medials.postConsonant)) {
+  if (list.length > 0) {
+    POST_MEDIAL_TO_UNICODE.set(key, list[0]);
+    if (!UNICODE_TO_POST_MEDIAL.has(list[0])) {
+      UNICODE_TO_POST_MEDIAL.set(list[0], key);
+    }
+  }
+}
+const POST_MEDIAL_KEYS = Array.from(POST_MEDIAL_TO_UNICODE.keys()).sort(
+  (a, b) => b.length - a.length,
+);
+
+const RHYME_DECODE_ENTRIES: RhymeDecodeEntry[] = [];
+const RHYME_ENCODE_MAP = new Map<string, string>();
+const INDEPENDENT_DECODE_MAP = new Map<string, string>();
+const INDEPENDENT_ENCODE_MAP = new Map<string, string>();
+
+const isVowelOrMedialStart = (ch: string | undefined): boolean =>
+  ch !== undefined && /[aeiouywAEIOU]/.test(ch);
+
+function registerOpenAndNasalRhymes(): void {
+  for (const [rhymeKey, def] of Object.entries(spec.rhymes.openAndNasal)) {
+    const allKeys = [rhymeKey, ...(def.aliases ?? [])];
+    for (const k of allKeys) {
+      if (def.creaky.length > 0) {
+        for (const mod of spec.meta.toneModifiers.creaky) {
+          RHYME_DECODE_ENTRIES.push({ key: `${k}${mod}`, unicode: def.creaky[0], endsInConsonant: false });
+        }
+      }
+      if (def.low.length > 0) {
+        RHYME_DECODE_ENTRIES.push({
+          key: k,
+          unicode: def.low[0],
+          endsInConsonant: /[mnlg]$|ny$/.test(k),
+        });
+      }
+      if (def.high.length > 0) {
+        for (const mod of spec.meta.toneModifiers.high) {
+          RHYME_DECODE_ENTRIES.push({ key: `${k}${mod}`, unicode: def.high[0], endsInConsonant: false });
+        }
+      }
+    }
+    for (const ha of def.highAlias ?? []) {
+      if (def.high.length > 0) {
+        RHYME_DECODE_ENTRIES.push({ key: ha, unicode: def.high[0], endsInConsonant: false });
+      }
+    }
+    registerEncodeRhyme(def.creaky[0], `${rhymeKey}.`, Boolean(def.explicitOnly));
+    registerEncodeRhyme(def.low[0], rhymeKey, Boolean(def.explicitOnly));
+    registerEncodeRhyme(def.high[0], `${rhymeKey}:`, Boolean(def.explicitOnly));
+
+    if (def.independent) {
+      registerIndependentVowel(rhymeKey, def.independent);
+    }
+  }
+}
+
+function registerEncodeRhyme(unicode: string | undefined, key: string, explicitOnly: boolean): void {
+  if (!unicode) return;
+  if (!RHYME_ENCODE_MAP.has(unicode) || explicitOnly) {
+    RHYME_ENCODE_MAP.set(unicode, key);
+  }
+}
+
+function registerIndependentVowel(
+  rhymeKey: string,
+  indep: { creaky?: string[]; low?: string[]; high?: string[] },
+): void {
+  if (indep.creaky?.[0]) {
+    INDEPENDENT_DECODE_MAP.set(`${rhymeKey}.`, indep.creaky[0]);
+    INDEPENDENT_ENCODE_MAP.set(indep.creaky[0], `${rhymeKey}.`);
+  }
+  if (indep.low?.[0]) {
+    INDEPENDENT_DECODE_MAP.set(rhymeKey, indep.low[0]);
+    INDEPENDENT_ENCODE_MAP.set(indep.low[0], rhymeKey);
+  }
+  if (indep.high?.[0]) {
+    for (const mod of spec.meta.toneModifiers.high) {
+      INDEPENDENT_DECODE_MAP.set(`${rhymeKey}${mod}`, indep.high[0]);
+    }
+    INDEPENDENT_ENCODE_MAP.set(indep.high[0], `${rhymeKey}:`);
+  }
+}
+
+function registerStoppedRhymes(): void {
+  for (const [rhymeKey, def] of Object.entries(spec.rhymes.stopped)) {
+    const allKeys = [rhymeKey, ...(def.aliases ?? [])];
+    for (const k of allKeys) {
+      if (def.finals.length > 0) {
+        RHYME_DECODE_ENTRIES.push({ key: k, unicode: def.finals[0], endsInConsonant: true });
+      }
+    }
+    registerEncodeRhyme(def.finals[0], rhymeKey, Boolean(def.explicitOnly));
+  }
+}
+
+registerOpenAndNasalRhymes();
+registerStoppedRhymes();
+
+const SPECIAL_WORD_DECODE = new Map<string, string>();
+const SPECIAL_WORD_ENCODE = new Map<string, string>();
+for (const [k, list] of Object.entries(spec.rhymes.specialWords)) {
+  if (list.length > 0) {
+    SPECIAL_WORD_DECODE.set(k, list[0]);
+    SPECIAL_WORD_ENCODE.set(list[0], k);
+  }
+}
+
+const SPECIAL_WORD_KEYS = Array.from(SPECIAL_WORD_DECODE.keys()).sort((a, b) => b.length - a.length);
+const INDEPENDENT_DECODE_KEYS = Array.from(INDEPENDENT_DECODE_MAP.keys()).sort((a, b) => b.length - a.length);
+RHYME_DECODE_ENTRIES.sort((a, b) => b.key.length - a.key.length);
+
+const RHYME_ENCODE_LIST: RhymeEncodeEntry[] = Array.from(RHYME_ENCODE_MAP.entries())
+  .map(([unicode, key]) => ({ unicode, key }))
+  .sort((a, b) => b.unicode.length - a.unicode.length);
+
+function matchPrefix(str: string, pos: number, keys: string[]): string | null {
+  for (const key of keys) {
+    if (str.startsWith(key, pos)) return key;
+  }
+  return null;
+}
+
+function matchRhymeAt(str: string, pos: number): RhymeDecodeEntry | null {
+  for (const entry of RHYME_DECODE_ENTRIES) {
+    if (!str.startsWith(entry.key, pos)) continue;
+    if (entry.endsInConsonant && isVowelOrMedialStart(str[pos + entry.key.length])) {
+      continue;
+    }
+    return entry;
+  }
+  return null;
+}
+
+function decodeConsonantOnsetAt(mlr: string, pos: number): DecodeStep | null {
+  const preOnset = matchPrefix(mlr, pos, PRE_ONSET_KEYS);
+  const expCons = matchPrefix(mlr, pos, EXPLICIT_CONSONANT_KEYS);
+
+  if (preOnset && (!expCons || preOnset.length >= expCons.length)) {
+    const onsetUnicode = PRE_ONSET_TO_UNICODE.get(preOnset)!;
+    return finishSyllableDecode(mlr, onsetUnicode, onsetUnicode[0], onsetUnicode.length > 1, pos + preOnset.length);
+  }
+  if (!expCons) return null;
+
+  const base = spec.consonants.explicit[expCons];
+  let nextPos = pos + expCons.length;
+
+  if (mlr.startsWith(spec.meta.escapeKeys.virama, nextPos)) {
+    return { unicode: base + VIRAMA, nextPos: nextPos + spec.meta.escapeKeys.virama.length };
+  }
+
+  const asatKey = spec.meta.escapeKeys.asat.find((k) => mlr.startsWith(k, nextPos));
+  if (asatKey) {
+    return decodeExplicitAsat(mlr, base, nextPos + asatKey.length);
+  }
+
+  let onsetUnicode = base;
+  let hasMedial = false;
+  const postMedial = matchPrefix(mlr, nextPos, POST_MEDIAL_KEYS);
+  if (postMedial) {
+    const directRhyme = matchRhymeAt(mlr, nextPos);
+    if (!(postMedial === "w" && directRhyme?.key.startsWith("w"))) {
+      onsetUnicode += POST_MEDIAL_TO_UNICODE.get(postMedial)!;
+      hasMedial = true;
+      nextPos += postMedial.length;
+    }
+  }
+
+  return finishSyllableDecode(mlr, onsetUnicode, base, hasMedial, nextPos);
+}
+
+function decodeExplicitAsat(mlr: string, base: string, pos: number): DecodeStep {
+  if (spec.meta.toneModifiers.creaky.includes(mlr[pos])) {
+    return { unicode: base + ASAT + DOT_BELOW, nextPos: pos + 1 };
+  }
+  if (spec.meta.toneModifiers.high.includes(mlr[pos])) {
+    return { unicode: base + ASAT + VISARGA, nextPos: pos + 1 };
+  }
+  return { unicode: base + ASAT, nextPos: pos };
+}
+
+function finishSyllableDecode(
+  mlr: string,
+  onsetUnicode: string,
+  baseConsonant: string,
+  hasMedial: boolean,
+  rhymePos: number,
+): DecodeStep {
+  const matchedRhyme = matchRhymeAt(mlr, rhymePos);
+  if (!matchedRhyme) {
+    return { unicode: onsetUnicode, nextPos: rhymePos };
+  }
+  const rhymeUnicode = applyTallAa(baseConsonant, hasMedial, matchedRhyme.unicode);
+  return { unicode: onsetUnicode + rhymeUnicode, nextPos: rhymePos + matchedRhyme.key.length };
+}
+
+function decodeVowelInitialAt(mlr: string, pos: number): DecodeStep | null {
+  const indepKey = matchPrefix(mlr, pos, INDEPENDENT_DECODE_KEYS);
+  if (indepKey) {
+    return { unicode: INDEPENDENT_DECODE_MAP.get(indepKey)!, nextPos: pos + indepKey.length };
+  }
+  const bareRhyme = matchRhymeAt(mlr, pos);
+  if (bareRhyme) {
+    return { unicode: VOWEL_CARRIER + bareRhyme.unicode, nextPos: pos + bareRhyme.key.length };
+  }
+  return null;
+}
+
+/**
+ * Decode an explicit MLR ASCII string into canonical Myanmar Unicode.
+ */
+export function decode(mlr: string): string {
+  const sep = spec.meta.syllableSeparator;
+  const kinziKey = spec.meta.escapeKeys.kinzi;
+  let out = "";
+  let i = 0;
+
+  while (i < mlr.length) {
+    if (mlr.startsWith(sep, i)) {
+      i += sep.length;
+      continue;
+    }
+    const specialKey = matchPrefix(mlr, i, SPECIAL_WORD_KEYS);
+    if (specialKey) {
+      out += SPECIAL_WORD_DECODE.get(specialKey)!;
+      i += specialKey.length;
+      continue;
+    }
+    if (mlr.startsWith(kinziKey, i)) {
+      out += KINZI_UNICODE;
+      i += kinziKey.length;
+      continue;
+    }
+    const step = decodeConsonantOnsetAt(mlr, i) ?? decodeVowelInitialAt(mlr, i);
+    if (step) {
+      out += step.unicode;
+      i = step.nextPos;
+      continue;
+    }
+    out += mlr[i];
+    i += 1;
+  }
+
+  return out;
+}
+
+function matchEncodeRhyme(text: string, pos: number, prefixFilter?: string): RhymeEncodeEntry | null {
+  const normalized = normalizeTallAaToShort(text.slice(pos, pos + 6));
+  for (const entry of RHYME_ENCODE_LIST) {
+    if (prefixFilter && !entry.key.startsWith(prefixFilter)) continue;
+    if (!normalized.startsWith(entry.unicode)) continue;
+    if (entry.unicode.endsWith(ASAT) && text[pos + entry.unicode.length] === VIRAMA) continue;
+    return entry;
+  }
+  return null;
+}
+
+function encodeConsonantAt(text: string, pos: number): { token: EncodeToken; nextPos: number } {
+  const baseConsonant = text[pos];
+  const consKey = baseConsonant === VOWEL_CARRIER ? "A" : CONSONANT_TO_EXPLICIT.get(baseConsonant)!;
+
+  if (text[pos + 1] === VIRAMA) {
+    return {
+      token: { mlr: `${consKey}${spec.meta.escapeKeys.virama}`, unicode: baseConsonant + VIRAMA },
+      nextPos: pos + 2,
+    };
+  }
+
+  if (text[pos + 1] === ASAT) {
+    const toneMlr = text[pos + 2] === DOT_BELOW ? "." : text[pos + 2] === VISARGA ? ":" : "";
+    const len = toneMlr ? 3 : 2;
+    return {
+      token: { mlr: `${consKey}${spec.meta.escapeKeys.asat[0]}${toneMlr}`, unicode: text.slice(pos, pos + len) },
+      nextPos: pos + len,
+    };
+  }
+
+  let endPos = pos + 1;
+  let medials = "";
+  while (endPos < text.length && MEDIAL_CHARS.has(text[endPos])) {
+    medials += text[endPos];
+    endPos += 1;
+  }
+
+  if (medials === "\u103D") {
+    const wRhyme = matchEncodeRhyme(text, pos + 1, "w");
+    if (wRhyme) {
+      const nextPos = pos + 1 + wRhyme.unicode.length;
+      return { token: { mlr: consKey + wRhyme.key, unicode: text.slice(pos, nextPos) }, nextPos };
+    }
+  }
+
+  const onsetUnicode = baseConsonant + medials;
+  const onsetMlr =
+    UNICODE_TO_PRE_ONSET.get(onsetUnicode) ??
+    consKey + (medials ? UNICODE_TO_POST_MEDIAL.get(medials) ?? "" : "");
+
+  const matchedRhyme = matchEncodeRhyme(text, endPos);
+  if (matchedRhyme) {
+    const nextPos = endPos + matchedRhyme.unicode.length;
+    return { token: { mlr: onsetMlr + matchedRhyme.key, unicode: text.slice(pos, nextPos) }, nextPos };
+  }
+
+  const bareMlr = baseConsonant === VOWEL_CARRIER && medials === "" ? "a." : onsetMlr;
+  return { token: { mlr: bareMlr, unicode: onsetUnicode }, nextPos: endPos };
+}
+
+function joinTokensWithSeparator(tokens: EncodeToken[], sep: string): string {
+  let result = "";
+  let expectedUnicode = "";
+  for (const token of tokens) {
+    const combinedUnicode = expectedUnicode + token.unicode;
+    if (result.length > 0 && decode(result + token.mlr) !== combinedUnicode) {
+      result += sep + token.mlr;
+    } else {
+      result += token.mlr;
+    }
+    expectedUnicode = combinedUnicode;
+  }
+  return result;
+}
+
+/**
+ * Encode Myanmar Unicode text into lossless explicit MLR ASCII.
+ * Guarantees `decode(encode(unicode)) === unicode` for canonical Myanmar Unicode.
+ */
+export function encode(unicode: string): string {
+  const text = unicode.normalize("NFC");
+  const tokens: EncodeToken[] = [];
+  let i = 0;
+
+  while (i < text.length) {
+    const specialMlr = SPECIAL_WORD_ENCODE.get(text[i]);
+    if (specialMlr) {
+      tokens.push({ mlr: specialMlr, unicode: text[i] });
+      i += 1;
+      continue;
+    }
+    if (text[i] === "\u1026" && text[i + 1] === "\u1038") {
+      const u = text.slice(i, i + 2);
+      tokens.push({ mlr: INDEPENDENT_ENCODE_MAP.get(u)!, unicode: u });
+      i += 2;
+      continue;
+    }
+    const indepMlr = INDEPENDENT_ENCODE_MAP.get(text[i]);
+    if (indepMlr) {
+      tokens.push({ mlr: indepMlr, unicode: text[i] });
+      i += 1;
+      continue;
+    }
+    if (text.startsWith(KINZI_UNICODE, i)) {
+      tokens.push({ mlr: spec.meta.escapeKeys.kinzi, unicode: KINZI_UNICODE });
+      i += KINZI_UNICODE.length;
+      continue;
+    }
+    if (CONSONANT_TO_EXPLICIT.has(text[i])) {
+      const step = encodeConsonantAt(text, i);
+      tokens.push(step.token);
+      i = step.nextPos;
+      continue;
+    }
+    tokens.push({ mlr: text[i], unicode: text[i] });
+    i += 1;
+  }
+
+  return joinTokensWithSeparator(tokens, spec.meta.syllableSeparator);
+}
