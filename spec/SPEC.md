@@ -147,4 +147,6 @@ MLR covers Burmese and Pāḷi (`U+1000`–`U+104F`). An encoder MUST by default
 
 An encoder MAY offer a non-strict mode that passes such characters through. Its output is then not pure ASCII and not guaranteed to round-trip.
 
+An encoder normalizes (NFC) only the Myanmar-block runs of its input. Text outside the Myanmar block is encoded exactly as given, so `decode(encode(x))` returns it unchanged even when it is not in NFC.
+
 All machine-readable tables are in [mlr-spec.json](mlr-spec.json), and language-agnostic conformance cases are in [test-vectors.json](test-vectors.json).
