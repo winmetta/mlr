@@ -79,7 +79,7 @@ suggest("kat");
 
 ## Development
 
-Requirements: [mise](https://mise.jdx.dev/) (Node `24`).
+Requirements: [mise](https://mise.jdx.dev/) (Node `26`).
 
 ```bash
 cd packages/ts
