@@ -1,5 +1,7 @@
 # Glossary
 
+English | [မြန်မာ](my/glossary.md)
+
 Terms used in the MLR specification, code and documentation. New to this
 topic? Read [Text basics](text-basics.md) first.
 
