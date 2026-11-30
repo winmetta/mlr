@@ -1,4 +1,4 @@
-# Dependabot opens weekly, grouped PRs for npm packages and GitHub Actions.
+# Dependabot opens monthly, grouped PRs for npm packages and GitHub Actions.
 # Node.js pinned in mise.toml and ci.yml is not covered: the Version check
 # workflow reports it in an issue.
 version: 2
@@ -6,8 +6,7 @@ updates:
   - package-ecosystem: npm
     directory: /packages/ts
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: '05:00'
       timezone: America/Los_Angeles
     commit-message:
@@ -24,8 +23,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: '05:00'
       timezone: America/Los_Angeles
     commit-message:
