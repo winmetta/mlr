@@ -45,8 +45,11 @@ interface DecodeStep {
 interface EncodeToken {
   mlr: string;
   unicode: string;
-  /** Escaped literal run: it never needs a syllable separator. */
-  literal?: boolean;
+  /**
+   * A non-Myanmar run. Neither MLR before it nor after it can merge with it, so it
+   * never needs a separator and starts a new segment for the separator check.
+   */
+  boundary?: boolean;
 }
 
 // Canonical explicit consonant key per Unicode consonant (first key in spec wins)
@@ -442,17 +445,33 @@ function encodeConsonantAt(text: string, pos: number, strict: boolean): EncodeSt
   return { token: { mlr: bareMlr, unicode: onsetUnicode }, nextPos: endPos };
 }
 
+/**
+ * Join tokens, inserting the separator only where decoding would otherwise merge them.
+ *
+ * `decode` keeps no state across a separator or a non-Myanmar run, so each token is
+ * checked against the current segment only (the MLR since the last boundary), which
+ * keeps `encode` linear in the input length for ordinary text.
+ */
 function joinTokensWithSeparator(tokens: EncodeToken[], sep: string): string {
   let result = "";
-  let expectedUnicode = "";
+  let segmentStart = 0;
+  let segmentUnicode = "";
   for (const token of tokens) {
-    const combinedUnicode = expectedUnicode + token.unicode;
-    if (!token.literal && result.length > 0 && decode(result + token.mlr) !== combinedUnicode) {
-      result += sep + token.mlr;
-    } else {
+    if (token.boundary) {
       result += token.mlr;
+      segmentStart = result.length;
+      segmentUnicode = "";
+      continue;
     }
-    expectedUnicode = combinedUnicode;
+    const combinedUnicode = segmentUnicode + token.unicode;
+    if (result.length > segmentStart && decode(result.slice(segmentStart) + token.mlr) !== combinedUnicode) {
+      result += sep;
+      segmentStart = result.length;
+      segmentUnicode = token.unicode;
+    } else {
+      segmentUnicode = combinedUnicode;
+    }
+    result += token.mlr;
   }
   return result;
 }
@@ -495,8 +514,8 @@ function encodeNonMyanmarRunAt(text: string, pos: number): EncodeStep {
   while (end < text.length && !isMyanmarBlock(text[end])) end += 1;
   const run = text.slice(pos, end);
   const token: EncodeToken = needsLiteralEscape(run)
-    ? { mlr: escapeLiteral(run), unicode: run, literal: true }
-    : { mlr: run, unicode: run };
+    ? { mlr: escapeLiteral(run), unicode: run, boundary: true }
+    : { mlr: run, unicode: run, boundary: true };
   return { token, nextPos: end };
 }
 

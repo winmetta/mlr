@@ -321,4 +321,14 @@ describe("MLR Spec Conformance", () => {
       }
     });
   });
+
+  describe("12. Performance", () => {
+    it("encodes long text in roughly linear time", () => {
+      const text = "မင်္ဂလာပါ ကျေးဇူးတင်ပါတယ် ဓမ္မ သတိပဋ္ဌာန် ဘုရားရှိခိုး ".repeat(600);
+      const start = performance.now();
+      const mlr = encode(text);
+      expect(performance.now() - start).toBeLessThan(3000);
+      expect(decode(mlr)).toBe(text);
+    });
+  });
 });
