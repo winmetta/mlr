@@ -92,7 +92,7 @@ The explicit table is 1-to-1: **one spelling per character** (the vowel carrier 
 
 ## 5. Special Letters, Digits, Punctuation & Literal Text
 
-**Special letters** (independent vowels and signs written as whole-word keys, matched before anything else):
+**Special letters and words** (independent vowels, signs and the word `၎င်း`, written as whole-word keys, matched before anything else; `၎` is only ever written as part of `၎င်း`, so it has no key of its own):
 
 | Key | Unicode | Codepoint |
 | --- | --- | --- |
@@ -102,6 +102,7 @@ The explicit table is 1-to-1: **one spelling per character** (the vowel carrier 
 | `I.` | ဣ | U+1023 |
 | `I` | ဤ | U+1024 |
 | `S` | ဿ | U+103F |
+| `Yin:` | ၎င်း | U+104E U+1004 U+103A U+1038 |
 
 The IME also accepts these spellings, which `decode()` does not (they add to the normal suggestions, so `ywe` offers `ယွေ` and `၍`):
 
@@ -113,6 +114,7 @@ The IME also accepts these spellings, which `decode()` does not (they add to the
 | ဣ | `I.` | `i.` |
 | ဤ | `I` | `i` |
 | ဿ | `S` | `ss` |
+| ၎င်း | `Yin:` | `yin:` |
 
 **Digits and punctuation:** `0`–`9` ↔ `၀`–`၉`, `,` ↔ `၊` (U+104A) and `|` ↔ `။` (U+104B).
 
@@ -139,7 +141,7 @@ Decoding rules for `{…}`:
 
 MLR covers Burmese and Pāḷi (`U+1000`–`U+104F`). An encoder MUST by default reject, with an error naming the character and its index:
 
-- Myanmar-block characters with no MLR form (`U+1050`–`U+109F`, `ဢ`, `ဨ`, `ဳ`, `ဴ`, `ဵ`, `၎`) and stray combining marks;
+- Myanmar-block characters with no MLR form (`U+1050`–`U+109F`, `ဢ`, `ဨ`, `ဳ`, `ဴ`, `ဵ`, and `၎` on its own) and stray combining marks;
 - medial combinations with no MLR key (such as `တှ`), rather than dropping them;
 - text that would not decode back to itself (non-canonical input such as a non-tall `ာ` after `ဒ`, or an onset whose key is shared with another letter such as `နျ`, which would read as `ည`).
 
