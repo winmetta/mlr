@@ -10,7 +10,7 @@ import {
 } from "./spec.js";
 
 export interface Suggestion {
-  /** Canonical MLR, or `null` when the candidate has no lossless MLR form (e.g. `ယှ`). */
+  /** Canonical MLR, or `null` when the candidate has no lossless MLR form (a rare medial combination). */
   mlr: string | null;
   unicode: string;
 }

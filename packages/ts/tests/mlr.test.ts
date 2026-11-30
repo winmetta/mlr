@@ -322,6 +322,35 @@ describe("MLR Spec Conformance", () => {
     });
   });
 
+  describe("13. ယှ and ဟျ", () => {
+    it("hy is ယှ and hY is ဟျ", () => {
+      expect(decode("hy")).toBe("ယှ");
+      expect(decode("hY")).toBe("ဟျ");
+      expect(encode("ယှ")).toBe("hy");
+      expect(encode("ဟျ")).toBe("hY");
+      expect(encode("ယှဉ်")).toBe("hyiny");
+    });
+
+    it("hyw stays ဟျွ and the longest key wins", () => {
+      expect(decode("hyw")).toBe("ဟျွ");
+      expect(encode("ဟျွ")).toBe("hyw");
+      expect(decode("hywan")).toBe("ဟျွန်");
+      expect(decode("hYw")).toBe("ဟျဝ");
+    });
+
+    it("other ha combinations are unchanged", () => {
+      expect(decode("hr")).toBe("ဟြ");
+      expect(decode("hm")).toBe("မှ");
+      expect(decode("hl")).toBe("လှ");
+    });
+
+    it("the IME suggests both ယှ and ဟျ for hy", () => {
+      expect(suggest("hy").map((x) => x.unicode)).toEqual(["ယှ", "ဟျ"]);
+      expect(suggest("hy").map((x) => x.mlr)).toEqual(["hy", "hY"]);
+      expect(suggest("hYa").map((x) => x.unicode)).toEqual(["ဟျာ"]);
+    });
+  });
+
   describe("12. Performance", () => {
     it.each([
       ["with spaces", "မင်္ဂလာပါ ကျေးဇူးတင်ပါတယ် ဓမ္မ သတိပဋ္ဌာန် ဘုရားရှိခိုး ".repeat(600)],
