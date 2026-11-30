@@ -2,6 +2,7 @@ import { encode } from "./codec.js";
 import {
   ASAT,
   KINZI_UNICODE,
+  MlrError,
   VIRAMA,
   VOWEL_CARRIER,
   applyTallAa,
@@ -9,7 +10,8 @@ import {
 } from "./spec.js";
 
 export interface Suggestion {
-  mlr: string;
+  /** Canonical MLR, or `null` when the candidate has no lossless MLR form (e.g. `ယှ`). */
+  mlr: string | null;
   unicode: string;
 }
 
@@ -35,10 +37,10 @@ interface FuzzyRhymeEntry {
 const FUZZY_RHYME_ENTRIES: FuzzyRhymeEntry[] = [];
 
 for (const [rhymeKey, def] of Object.entries(spec.rhymes.openAndNasal)) {
-  const allKeys = [rhymeKey, ...(def.aliases ?? [])];
+  const allKeys = [rhymeKey, ...(def.fuzzyAliases ?? [])];
   for (const k of allKeys) {
     if (def.creaky.length > 0) {
-      for (const mod of spec.meta.toneModifiers.creaky) {
+      for (const mod of spec.meta.toneModifiers.creakyFuzzy) {
         FUZZY_RHYME_ENTRIES.push({ key: `${k}${mod}`, unicodes: def.creaky, independent: def.independent?.creaky });
       }
     }
@@ -46,12 +48,12 @@ for (const [rhymeKey, def] of Object.entries(spec.rhymes.openAndNasal)) {
       FUZZY_RHYME_ENTRIES.push({ key: k, unicodes: def.low, independent: def.independent?.low });
     }
     if (def.high.length > 0) {
-      for (const mod of spec.meta.toneModifiers.high) {
+      for (const mod of spec.meta.toneModifiers.highFuzzy) {
         FUZZY_RHYME_ENTRIES.push({ key: `${k}${mod}`, unicodes: def.high, independent: def.independent?.high });
       }
     }
   }
-  for (const ha of def.highAlias ?? []) {
+  for (const ha of def.fuzzyHighAlias ?? []) {
     if (def.high.length > 0) {
       FUZZY_RHYME_ENTRIES.push({ key: ha, unicodes: def.high, independent: def.independent?.high });
     }
@@ -59,7 +61,7 @@ for (const [rhymeKey, def] of Object.entries(spec.rhymes.openAndNasal)) {
 }
 
 for (const [rhymeKey, def] of Object.entries(spec.rhymes.stopped)) {
-  for (const k of [rhymeKey, ...(def.aliases ?? [])]) {
+  for (const k of [rhymeKey, ...(def.fuzzyAliases ?? [])]) {
     FUZZY_RHYME_ENTRIES.push({ key: k, unicodes: def.finals });
   }
 }
@@ -82,7 +84,7 @@ function expandEscapeSequence(input: string): string[] | null {
     const rightCandidates = expandSyllable(parts[1]);
     return left && rightCandidates.length > 0 ? rightCandidates.map((r) => left + r) : null;
   }
-  for (const asatKey of spec.meta.escapeKeys.asat) {
+  for (const asatKey of spec.meta.escapeKeys.asatFuzzy) {
     if (input.endsWith(asatKey)) {
       const stem = input.slice(0, -asatKey.length);
       return expandConsonant(stem).map((c) => c + ASAT);
@@ -118,11 +120,16 @@ function expandVowelInitial(input: string): string[] {
 function expandSyllable(input: string): string[] {
   if (!input) return [];
   if (spec.rhymes.specialWords[input]) return spec.rhymes.specialWords[input];
+  // Fuzzy special words add to the normal candidates (`ywe` is both ယွေ and ၍).
+  return unique([...expandBase(input), ...(spec.rhymes.fuzzySpecialWords[input] ?? [])]);
+}
+
+function expandBase(input: string): string[] {
 
   const escaped = expandEscapeSequence(input);
   if (escaped) return escaped;
 
-  if (input === "'" || input === "a." || input === "A") return [VOWEL_CARRIER];
+  if (input === "a." || input === "A") return [VOWEL_CARRIER];
 
   const preKey = matchPrefix(input, 0, PRE_ONSET_KEYS);
   const consKey = matchPrefix(input, 0, FUZZY_CONSONANT_KEYS);
@@ -131,7 +138,12 @@ function expandSyllable(input: string): string[] {
   }
 
   const expKey = matchPrefix(input, 0, EXPLICIT_ONLY_CONSONANT_KEYS);
-  if (expKey && (!consKey || expKey.length > consKey.length || /^[A-Z]/.test(expKey))) {
+  if (
+    expKey &&
+    (!consKey ||
+      expKey.length > consKey.length ||
+      (expKey.length === consKey.length && /^[A-Z]/.test(expKey)))
+  ) {
     return expandAfterConsonants([spec.consonants.explicit[expKey]], input.slice(expKey.length));
   }
   if (consKey) {
@@ -194,8 +206,14 @@ export function suggest(fuzzyInput: string): Suggestion[] {
   const trimmed = fuzzyInput.trim();
   if (!trimmed) return [];
 
-  return expandSyllable(trimmed).map((unicode) => ({
-    mlr: encode(unicode),
-    unicode,
-  }));
+  const out: Suggestion[] = [];
+  for (const unicode of expandSyllable(trimmed)) {
+    try {
+      out.push({ mlr: encode(unicode), unicode });
+    } catch (error) {
+      if (!(error instanceof MlrError)) throw error;
+      out.push({ mlr: null, unicode });
+    }
+  }
+  return out;
 }

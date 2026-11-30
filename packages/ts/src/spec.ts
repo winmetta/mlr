@@ -1,13 +1,16 @@
-import rawSpec from "../../../spec/mlr-spec.json" with { type: "json" };
+// `./mlr-spec.json` is a build-time copy of `spec/mlr-spec.json` made by
+// `scripts/sync-spec.mjs` (gitignored), so the published package is self-contained.
+import rawSpec from "./mlr-spec.json" with { type: "json" };
 
 export interface OpenNasalRhyme {
   lesson: string;
-  aliases?: string[];
+  /** IME-only spellings; explicit MLR has one spelling per character. */
+  fuzzyAliases?: string[];
   explicitOnly?: boolean;
   creaky: string[];
   low: string[];
   high: string[];
-  highAlias?: string[];
+  fuzzyHighAlias?: string[];
   independent?: {
     creaky?: string[];
     low?: string[];
@@ -17,7 +20,8 @@ export interface OpenNasalRhyme {
 
 export interface StoppedRhyme {
   lesson: string;
-  aliases?: string[];
+  /** IME-only spellings; explicit MLR has one spelling per character. */
+  fuzzyAliases?: string[];
   explicitOnly?: boolean;
   finals: string[];
 }
@@ -29,17 +33,24 @@ export interface MlrSpec {
     version: string;
     vowelCarrier: string;
     syllableSeparator: string;
+    /** Explicit tone marks (codec) and the extra spellings the IME accepts. */
     toneModifiers: {
       creaky: string[];
       high: string[];
+      creakyFuzzy: string[];
+      highFuzzy: string[];
     };
     escapeKeys: {
       asat: string[];
+      asatFuzzy: string[];
       virama: string;
       kinzi: string;
       anusvara: string;
+      literalOpen: string;
+      literalClose: string;
     };
   };
+  symbols: Record<string, string>;
   consonants: {
     explicit: Record<string, string>;
     fuzzy: Record<string, string[]>;
@@ -52,6 +63,8 @@ export interface MlrSpec {
     openAndNasal: Record<string, OpenNasalRhyme>;
     stopped: Record<string, StoppedRhyme>;
     specialWords: Record<string, string[]>;
+    /** IME-only spellings for special words; merged with the normal suggestions. */
+    fuzzySpecialWords: Record<string, string[]>;
   };
   roundTrip: {
     separator: string;
@@ -75,6 +88,16 @@ export interface MlrSpec {
 }
 
 export const spec: MlrSpec = rawSpec as MlrSpec;
+
+/** Error for input MLR cannot represent or parse; `index` is a UTF-16 offset. */
+export class MlrError extends Error {
+  readonly index: number;
+  constructor(message: string, index: number) {
+    super(message);
+    this.name = "MlrError";
+    this.index = index;
+  }
+}
 
 export const ASAT = "\u103A";
 export const VIRAMA = "\u1039";
@@ -123,3 +146,30 @@ export function normalizeTallAaToShort(rhymeUnicode: string): string {
   }
   return result;
 }
+
+/** Myanmar block characters (Burmese, Pāḷi and the Shan/Mon/Karen extensions). */
+export const isMyanmarBlock = (ch: string): boolean => {
+  const cp = ch.codePointAt(0)!;
+  return cp >= 0x1000 && cp <= 0x109f;
+};
+
+export const SYMBOL_DECODE = new Map<string, string>(Object.entries(spec.symbols));
+export const SYMBOL_ENCODE = new Map<string, string>(
+  Object.entries(spec.symbols).map(([key, ch]) => [ch, key]),
+);
+
+// ASCII characters MLR gives a meaning to, so literal text containing one must be escaped.
+const MLR_SPECIAL_CHARS = new Set<string>([
+  spec.meta.syllableSeparator,
+  spec.meta.escapeKeys.virama,
+  spec.meta.escapeKeys.literalOpen,
+  spec.meta.escapeKeys.literalClose,
+  ...spec.meta.escapeKeys.asat,
+  ...spec.meta.toneModifiers.creaky,
+  ...spec.meta.toneModifiers.high,
+  ...SYMBOL_DECODE.keys(),
+]);
+
+/** True if `run` (non-Myanmar text) could be misread as MLR when decoded. */
+export const needsLiteralEscape = (run: string): boolean =>
+  /[A-Za-z0-9]/.test(run) || Array.from(run).some((ch) => MLR_SPECIAL_CHARS.has(ch));

@@ -13,13 +13,19 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
+    "sync-spec": "node scripts/sync-spec.mjs",
+    "prebuild": "npm run sync-spec",
     "build": "tsc -p tsconfig.json",
+    "pretypecheck": "npm run sync-spec",
     "typecheck": "tsc --noEmit",
+    "pretest": "npm run sync-spec",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepack": "node scripts/sync-spec.mjs --docs && npm run build"
   },
   "keywords": [
     "myanmar",
