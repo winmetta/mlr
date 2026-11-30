@@ -490,8 +490,14 @@ function escapeLiteral(run: string): string {
   return open + run.split(close).join(close + close) + close;
 }
 
+/** NFC-normalize only the Myanmar-block runs; other text is left exactly as given. */
+function normalizeMyanmarRuns(unicode: string): string {
+  return unicode.replace(/[\u1000-\u109F]+/g, (run) => run.normalize("NFC"));
+}
+
 /**
  * Encode Myanmar Unicode text into lossless explicit MLR ASCII.
+ * Only the Myanmar parts are NFC-normalized; other text is encoded as given.
  * Guarantees `decode(encode(unicode)) === unicode` for canonical Myanmar Unicode,
  * including mixed text: non-Myanmar runs that MLR could misread (letters, digits,
  * `- \\ + . : , | { }`) are wrapped in `{...}`; other runs pass through.
@@ -499,7 +505,7 @@ function escapeLiteral(run: string): string {
  */
 export function encode(unicode: string, options: EncodeOptions = {}): string {
   const strict = options.strict ?? true;
-  const text = unicode.normalize("NFC");
+  const text = normalizeMyanmarRuns(unicode);
   const tokens: EncodeToken[] = [];
   let i = 0;
 

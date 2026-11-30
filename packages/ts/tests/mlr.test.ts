@@ -367,6 +367,20 @@ describe("MLR Spec Conformance", () => {
     });
   });
 
+  describe("15. Only Myanmar text is normalized", () => {
+    it("leaves non-Myanmar text as given", () => {
+      const decomposed = "cafe\u0301"; // e + combining acute, not NFC
+      expect(decode(encode(decomposed))).toBe(decomposed);
+      expect(decode(encode(`${decomposed} စာ`))).toBe(`${decomposed} စာ`);
+      expect(encode("\u212B")).toBe("\u212B"); // Angstrom sign stays itself
+    });
+
+    it("still normalizes Myanmar text", () => {
+      // ဥ + ီ composes to ဦ in NFC
+      expect(encode("\u1025\u102E")).toBe(encode("\u1026"));
+    });
+  });
+
   describe("12. Performance", () => {
     it.each([
       ["with spaces", "မင်္ဂလာပါ ကျေးဇူးတင်ပါတယ် ဓမ္မ သတိပဋ္ဌာန် ဘုရားရှိခိုး ".repeat(600)],
