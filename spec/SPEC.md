@@ -73,7 +73,8 @@ The explicit table is 1-to-1: **one spelling per character** (the vowel carrier 
 ## 3. Medials
 
 - **Post-consonant medials:** `y` (`ျ` U+103B), `r` (`ြ` U+103C), `w` (`ွ` U+103D), `yw` (`ျွ`), `rw` (`ြွ`).
-- **Ha-hto (`ှ` U+103E):** Typed before the consonant (`hm`, `hn`, `hl`, `hng`, `hny`, `hw`, `sh`, etc.) and emitted after the consonant in canonical Unicode order.
+- **Ha-hto (`ှ` U+103E):** Typed before the consonant (`hm`, `hn`, `hl`, `hng`, `hny`, `hw`, `hy`, `sh`, etc.) and emitted after the consonant in canonical Unicode order.
+- **`hy` is `ယှ`, `hY` is `ဟျ`:** `hy` follows the same pattern as `hm`, `hn` and `hl`. `ဟျ` is the one exception and uses the uppercase key `hY`, in the same style as `N`, `T` and `D`. The compound `ဟျွ` stays `hyw`; the decoder reads the longest key first, so `hywan` is `ဟျွန်`, and `hYw` is `ဟျ` followed by `ဝ`. This changes what `hy` meant (`ဟျ`), which is acceptable while v1 is still in design. The fuzzy IME suggests both `ယှ` and `ဟျ` for `hy`. `ယွှ` has no key.
 - **Compound medials:** `kyw` (`ကျွ`), `chyw` (`ချွ`), `hmy` (`မျှ`), `hmw` (`မွှ`), `hmrw` (`မြွှ`), `shw` (`ရွှ`), `hlw` (`လွှ`), etc.
 
 ## 4. Normalization, Escape Keys & Round-Trip Rules

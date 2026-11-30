@@ -1,6 +1,13 @@
 {
   "version": "1.0.0",
   "roundTrip": [
+    { "mlr": "hy", "unicode": "ယှ", "description": "ha-hto before ya, like hm, hn and hl" },
+    { "mlr": "hyiny", "unicode": "ယှဉ်", "description": "ယှ with a rhyme" },
+    { "mlr": "hY", "unicode": "ဟျ", "description": "Uppercase key for ha with ya medial, since hy is ယှ" },
+    { "mlr": "hYa", "unicode": "ဟျာ", "description": "ဟျ with a rhyme" },
+    { "mlr": "hyw", "unicode": "ဟျွ", "description": "Compound medial keeps its spelling" },
+    { "mlr": "hywan", "unicode": "ဟျွန်", "description": "hyw is read before hy" },
+    { "mlr": "hr", "unicode": "ဟြ", "description": "ha with ra medial is unchanged" },
     { "mlr": "k", "unicode": "က", "description": "Bare consonant inherent a" },
     { "mlr": "ka", "unicode": "ကာ", "description": "Low tone -a" },
     { "mlr": "ka:", "unicode": "ကား", "description": "High tone -a:" },
@@ -158,6 +165,9 @@
     { "input": "ky", "expected": ["ကျ", "ကြ"] },
     { "input": "kr", "expected": ["ကြ", "ကျ"] },
     { "input": "sh", "expected": ["ရှ", "ယှ", "လျှ"] },
+    { "input": "hy", "expected": ["ယှ", "ဟျ"] },
+    { "input": "hY", "expected": ["ဟျ"] },
+    { "input": "hya", "expected": ["ယှာ", "ဟျာ"] },
     { "input": "u.", "expected": ["အု", "ဥ"] },
     { "input": "u", "expected": ["အူ", "ဦ"] },
     { "input": "u:", "expected": ["အူး", "ဦး"] },

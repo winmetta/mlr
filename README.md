@@ -74,7 +74,7 @@ suggest("kat");
 //   { mlr: "kat", unicode: "ကတ်" },
 //   { mlr: "kap", unicode: "ကပ်" }
 // ]
-// `mlr` is null for a candidate with no lossless MLR form (for example ယှ).
+// `mlr` is null for a candidate with no lossless MLR form, for example a rare medial combination.
 ```
 
 ## Development
