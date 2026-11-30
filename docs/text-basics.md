@@ -1,5 +1,7 @@
 # Text basics: ASCII, Unicode and encoding for beginners
 
+English | [မြန်မာ](my/text-basics.md)
+
 This page explains, without jargon, how a computer stores the words you type
 and why MLR exists. No technical background is needed. Look up any unfamiliar
 word in the [Glossary](glossary.md).
