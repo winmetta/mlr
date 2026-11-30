@@ -19,10 +19,21 @@ Latin text and other literal text that MLR could misread is wrapped in `{…}`. 
 | **Burglish / Google Input** | Yes | No (one-way) | Discards Romanized form after picking Unicode. |
 | **MLR** | **Yes** | **Yes (100%)** | Deterministic 1-to-1 codec + fuzzy-to-explicit IME layer. |
 
+## Documentation
+
+| Document | Read it to |
+| --- | --- |
+| [Text basics](docs/text-basics.md) | Understand ASCII, Unicode, encoding and keyboard input in plain words, with examples. No technical background needed. |
+| [Glossary](docs/glossary.md) | Look up a term, an organization's short form (ISO, MLCTS, ALA-LC and so on), a standard (UTF-8, NFC) or a Burmese script term. |
+| [SPEC.md](spec/SPEC.md) | Read the full MLR standard. |
+
 ## Repository Structure
 
 ```text
 mlr/
+├── docs/
+│   ├── text-basics.md          # ASCII, Unicode and encoding explained for beginners
+│   └── glossary.md             # Terms, short forms, standards and script terms
 ├── spec/
 │   ├── SPEC.md                 # Human-readable standard (v1.0.0)
 │   ├── mlr-spec.json           # Machine-readable lookup & normalization tables
