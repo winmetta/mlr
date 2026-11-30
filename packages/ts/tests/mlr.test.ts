@@ -381,6 +381,27 @@ describe("MLR Spec Conformance", () => {
     });
   });
 
+  describe("16. ဟွ", () => {
+    it("hW is ဟွ and hw stays ဝှ", () => {
+      expect(encode("ဟွ")).toBe("hW");
+      expect(decode("hW")).toBe("ဟွ");
+      expect(decode("hw")).toBe("ဝှ");
+    });
+
+    it("ဟွ with a rhyme uses hW, not the w rhymes", () => {
+      for (const text of ["ဟွန်", "ဟွမ်", "ဟွာ", "ဟွဲ"]) {
+        expect(encode(text), text).toMatch(/^hW/);
+        expect(decode(encode(text)), text).toBe(text);
+      }
+      expect(decode("hwan")).toBe("ဝှန်");
+      expect(encode("ကွန်")).toBe("kwun");
+    });
+
+    it("the IME suggests both ဝှ and ဟွ for hw", () => {
+      expect(suggest("hw").map((x) => x.unicode)).toEqual(["ဝှ", "ဟွ"]);
+    });
+  });
+
   describe("12. Performance", () => {
     it.each([
       ["with spaces", "မင်္ဂလာပါ ကျေးဇူးတင်ပါတယ် ဓမ္မ သတိပဋ္ဌာန် ဘုရားရှိခိုး ".repeat(600)],
