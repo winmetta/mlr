@@ -445,33 +445,36 @@ function encodeConsonantAt(text: string, pos: number, strict: boolean): EncodeSt
   return { token: { mlr: bareMlr, unicode: onsetUnicode }, nextPos: endPos };
 }
 
+// MLR keys are a few characters long, so a token can only merge with the few tokens
+// before it. This many preceding tokens are re-decoded when checking a new one.
+const SEPARATOR_CHECK_WINDOW = 4;
+
 /**
  * Join tokens, inserting the separator only where decoding would otherwise merge them.
  *
- * `decode` keeps no state across a separator or a non-Myanmar run, so each token is
- * checked against the current segment only (the MLR since the last boundary), which
- * keeps `encode` linear in the input length for ordinary text.
+ * `decode` keeps no state across a separator or a non-Myanmar run, and keys are short,
+ * so each token is checked against the last few tokens of the current segment only.
+ * That keeps `encode` linear in the input length. Strict `encode` still verifies the
+ * whole result at the end, so a wrong decision here can never return corrupt output.
  */
 function joinTokensWithSeparator(tokens: EncodeToken[], sep: string): string {
   let result = "";
-  let segmentStart = 0;
-  let segmentUnicode = "";
+  let segment: EncodeToken[] = [];
   for (const token of tokens) {
     if (token.boundary) {
       result += token.mlr;
-      segmentStart = result.length;
-      segmentUnicode = "";
+      segment = [];
       continue;
     }
-    const combinedUnicode = segmentUnicode + token.unicode;
-    if (result.length > segmentStart && decode(result.slice(segmentStart) + token.mlr) !== combinedUnicode) {
+    const recent = segment.slice(-SEPARATOR_CHECK_WINDOW);
+    const expected = recent.map((t) => t.unicode).join("") + token.unicode;
+    const candidate = recent.map((t) => t.mlr).join("") + token.mlr;
+    if (recent.length > 0 && decode(candidate) !== expected) {
       result += sep;
-      segmentStart = result.length;
-      segmentUnicode = token.unicode;
-    } else {
-      segmentUnicode = combinedUnicode;
+      segment = [];
     }
     result += token.mlr;
+    segment.push(token);
   }
   return result;
 }

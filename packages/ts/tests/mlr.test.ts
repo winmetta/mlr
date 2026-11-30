@@ -323,8 +323,10 @@ describe("MLR Spec Conformance", () => {
   });
 
   describe("12. Performance", () => {
-    it("encodes long text in roughly linear time", () => {
-      const text = "မင်္ဂလာပါ ကျေးဇူးတင်ပါတယ် ဓမ္မ သတိပဋ္ဌာန် ဘုရားရှိခိုး ".repeat(600);
+    it.each([
+      ["with spaces", "မင်္ဂလာပါ ကျေးဇူးတင်ပါတယ် ဓမ္မ သတိပဋ္ဌာန် ဘုရားရှိခိုး ".repeat(600)],
+      ["with no spaces or punctuation", "မင်္ဂလာပါကျေးဇူးတင်ပါတယ်ဓမ္မသတိပဋ္ဌာန်ဘုရားရှိခိုး".repeat(800)],
+    ])("encodes long text in roughly linear time (%s)", (_name, text) => {
       const start = performance.now();
       const mlr = encode(text);
       expect(performance.now() - start).toBeLessThan(3000);
