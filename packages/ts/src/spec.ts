@@ -3,7 +3,6 @@
 import rawSpec from "./mlr-spec.json" with { type: "json" };
 
 export interface OpenNasalRhyme {
-  lesson: string;
   /** IME-only spellings; explicit MLR has one spelling per character. */
   fuzzyAliases?: string[];
   explicitOnly?: boolean;
@@ -19,7 +18,6 @@ export interface OpenNasalRhyme {
 }
 
 export interface StoppedRhyme {
-  lesson: string;
   /** IME-only spellings; explicit MLR has one spelling per character. */
   fuzzyAliases?: string[];
   explicitOnly?: boolean;

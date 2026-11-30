@@ -139,21 +139,18 @@
   "rhymes": {
     "openAndNasal": {
       "a": {
-        "lesson": "G1-L1",
         "creaky": [""],
         "low": ["ာ"],
         "high": ["ား"],
         "fuzzyHighAlias": ["aa"]
       },
       "i": {
-        "lesson": "G1-L2",
         "creaky": ["ိ"],
         "low": ["ီ"],
         "high": ["ီး"],
         "fuzzyHighAlias": ["ii"]
       },
       "u": {
-        "lesson": "G1-L3",
         "creaky": ["ု"],
         "low": ["ူ"],
         "high": ["ူး"],
@@ -165,7 +162,6 @@
         }
       },
       "e": {
-        "lesson": "G1-L4",
         "fuzzyAliases": ["ay"],
         "creaky": ["ေ့"],
         "low": ["ေ"],
@@ -176,13 +172,11 @@
         }
       },
       "ae": {
-        "lesson": "G1-L5",
         "creaky": ["ဲ့", "ယ့်"],
         "low": ["ယ်"],
         "high": ["ဲ"]
       },
       "aw": {
-        "lesson": "G1-L6",
         "creaky": ["ော့"],
         "low": ["ော်"],
         "high": ["ော"],
@@ -192,112 +186,95 @@
         }
       },
       "an": {
-        "lesson": "G1-L7",
         "creaky": ["န့်", "မ့်", "ံ့"],
         "low": ["န်", "မ်", "ံ"],
         "high": ["န်း", "မ်း", "ံး"]
       },
       "am": {
-        "lesson": "G1-L7",
         "explicitOnly": true,
         "creaky": ["မ့်"],
         "low": ["မ်"],
         "high": ["မ်း"]
       },
       "aM": {
-        "lesson": "G1-L7",
         "explicitOnly": true,
         "creaky": ["ံ့"],
         "low": ["ံ"],
         "high": ["ံး"]
       },
       "o": {
-        "lesson": "G1-L8",
         "creaky": ["ို့"],
         "low": ["ို", "ိုယ်"],
         "high": ["ိုး"]
       },
       "oy": {
-        "lesson": "G1-L8",
         "creaky": ["ိုယ့်"],
         "low": ["ိုယ်"],
         "high": []
       },
       "in": {
-        "lesson": "G2-L1",
         "creaky": ["င့်", "ဉ့်"],
         "low": ["င်", "ဉ်"],
         "high": ["င်း", "ဉ်း"]
       },
       "ing": {
-        "lesson": "G2-L1",
         "explicitOnly": true,
         "creaky": ["င့်"],
         "low": ["င်"],
         "high": ["င်း"]
       },
       "iny": {
-        "lesson": "G2-L1",
         "explicitOnly": true,
         "creaky": ["ဉ့်"],
         "low": ["ဉ်"],
         "high": ["ဉ်း"]
       },
       "aung": {
-        "lesson": "G2-L2",
         "creaky": ["ောင့်"],
         "low": ["ောင်"],
         "high": ["ောင်း"]
       },
       "aing": {
-        "lesson": "G2-L3",
         "creaky": ["ိုင့်"],
         "low": ["ိုင်"],
         "high": ["ိုင်း"]
       },
       "ein": {
-        "lesson": "G2-L4",
         "creaky": ["ိန့်", "ိမ့်"],
         "low": ["ိန်", "ိမ်"],
         "high": ["ိန်း", "ိမ်း"]
       },
       "eim": {
-        "lesson": "G2-L4",
         "explicitOnly": true,
         "creaky": ["ိမ့်"],
         "low": ["ိမ်"],
         "high": ["ိမ်း"]
       },
       "on": {
-        "lesson": "G2-L5",
         "fuzzyAliases": ["oun"],
         "creaky": ["ုံ့", "ုန့်"],
         "low": ["ုံ", "ုန်"],
         "high": ["ုံး", "ုန်း"]
       },
       "oM": {
-        "lesson": "G2-L5",
         "explicitOnly": true,
         "creaky": ["ုံ့"],
         "low": ["ုံ"],
         "high": ["ုံး"]
       },
       "un": {
-        "lesson": "G2-L5",
         "explicitOnly": true,
         "creaky": ["ုန့်"],
         "low": ["ုန်"],
         "high": ["ုန်း"]
       },
       "wun": {
-        "lesson": "G2-L6",
         "fuzzyAliases": ["wan"],
         "creaky": ["ွန့်", "ွမ့်"],
         "low": ["ွန်", "ွမ်"],
         "high": ["ွန်း", "ွမ်း"]
       },
       "wum": {
-        "lesson": "G2-L6",
         "explicitOnly": true,
         "creaky": ["ွမ့်"],
         "low": ["ွမ်"],
@@ -306,57 +283,45 @@
     },
     "stopped": {
       "et": {
-        "lesson": "G2-L7",
         "fuzzyAliases": ["ak"],
         "finals": ["က်"]
       },
       "auk": {
-        "lesson": "G2-L8",
         "finals": ["ောက်"]
       },
       "aik": {
-        "lesson": "G2-L9",
         "finals": ["ိုက်"]
       },
       "it": {
-        "lesson": "G2-L10",
         "finals": ["စ်"]
       },
       "at": {
-        "lesson": "G2-L11",
         "finals": ["တ်", "ပ်"]
       },
       "ap": {
-        "lesson": "G2-L11",
         "explicitOnly": true,
         "finals": ["ပ်"]
       },
       "wut": {
-        "lesson": "G2-L12",
         "fuzzyAliases": ["wat"],
         "finals": ["ွတ်", "ွပ်"]
       },
       "wup": {
-        "lesson": "G2-L12",
         "explicitOnly": true,
         "finals": ["ွပ်"]
       },
       "eik": {
-        "lesson": "G2-L13",
         "finals": ["ိတ်", "ိပ်"]
       },
       "eip": {
-        "lesson": "G2-L13",
         "explicitOnly": true,
         "finals": ["ိပ်"]
       },
       "ok": {
-        "lesson": "G2-L14",
         "fuzzyAliases": ["ouk"],
         "finals": ["ုတ်", "ုပ်"]
       },
       "op": {
-        "lesson": "G2-L14",
         "fuzzyAliases": ["oup"],
         "explicitOnly": true,
         "finals": ["ုပ်"]

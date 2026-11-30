@@ -52,8 +52,8 @@ describe("MLR Spec Conformance", () => {
     });
   });
 
-  describe("4. Grade 1: Vowels, Rhymes & Tones (Lessons 1–8)", () => {
-    it("L1: inherent a, low -ာ, high -ား (explicit uses `:` only)", () => {
+  describe("4. Vowels, Rhymes & Tones", () => {
+    it("inherent a, low -ာ, high -ား (explicit uses `:` only)", () => {
       expect(decode("k")).toBe("က");
       expect(decode("ka")).toBe("ကာ");
       expect(decode("ka:")).toBe("ကား");
@@ -67,7 +67,7 @@ describe("MLR Spec Conformance", () => {
       expect(decode("a:")).toBe("အား");
     });
 
-    it("L2–L4: i, u, e/ay, independent ဥ/ဦ/ဦး/ဧ, and ၍", () => {
+    it("i, u, e, independent ဥ/ဦ/ဦး/ဧ, and ၍", () => {
       expect(decode("ki.")).toBe("ကိ");
       expect(decode("ki")).toBe("ကီ");
       expect(decode("ki:")).toBe("ကီး");
@@ -82,7 +82,7 @@ describe("MLR Spec Conformance", () => {
       expect(decode("ywe.")).toBe("၍");
     });
 
-    it("L5–L8: ae, aw, an/am/aM, o/oy", () => {
+    it("ae, aw, an/am/aM, o/oy", () => {
       expect(suggestUnicodes("kae.")).toEqual(expect.arrayContaining(["ကဲ့", "ကယ့်"]));
       expect(decode("kae")).toBe("ကယ်");
       expect(decode("kae:")).toBe("ကဲ");
@@ -100,8 +100,8 @@ describe("MLR Spec Conformance", () => {
     });
   });
 
-  describe("5. Grade 1: Medials & Canonical Reordering (Lessons 9–14)", () => {
-    it("L9–L14: single and compound medials", () => {
+  describe("5. Medials & Canonical Reordering", () => {
+    it("single and compound medials", () => {
       expect(decode("ky")).toBe("ကျ");
       expect(decode("kr")).toBe("ကြ");
       expect(decode("kw")).toBe("ကွ");
@@ -116,8 +116,8 @@ describe("MLR Spec Conformance", () => {
     });
   });
 
-  describe("6. Grade 2: Nasal & Stopped Finals (Lessons 1–14)", () => {
-    it("L1–L6: nasal finals with explicit disambiguation", () => {
+  describe("6. Nasal & Stopped Finals", () => {
+    it("nasal finals with explicit disambiguation", () => {
       expect(decode("king")).toBe("ကင်");
       expect(decode("kiny")).toBe("ကဉ်");
       expect(decode("kaung:")).toBe("ကောင်း");
@@ -129,7 +129,7 @@ describe("MLR Spec Conformance", () => {
       expect(decode("kwum")).toBe("ကွမ်");
     });
 
-    it("L7–L14: stopped / glottal finals", () => {
+    it("stopped / glottal finals", () => {
       expect(decode("ket")).toBe("ကက်");
       expect(decode("kauk")).toBe("ကောက်");
       expect(decode("kaik")).toBe("ကိုက်");

@@ -70,7 +70,7 @@ The explicit table is 1-to-1: **one spelling per character** (the vowel carrier 
 | Sonorant | `L` | ဠ | U+1020 | `l` |
 | Carrier | `A`, `a.` | အ | U+1021 | (auto) |
 
-## 3. Medials (Grade 1: Lessons 9–14)
+## 3. Medials
 
 - **Post-consonant medials:** `y` (`ျ` U+103B), `r` (`ြ` U+103C), `w` (`ွ` U+103D), `yw` (`ျွ`), `rw` (`ြွ`).
 - **Ha-hto (`ှ` U+103E):** Typed before the consonant (`hm`, `hn`, `hl`, `hng`, `hny`, `hw`, `sh`, etc.) and emitted after the consonant in canonical Unicode order.
