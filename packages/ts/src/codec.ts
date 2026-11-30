@@ -423,7 +423,8 @@ function encodeConsonantAt(text: string, pos: number, strict: boolean): EncodeSt
 
   const { medials, endPos } = collectMedials(text, pos + 1);
 
-  if (medials === "\u103D") {
+  // `ဟွ` has its own onset key (`hW`), so the `w` rhymes (`hwan` is `ဝှန်`) must not claim it.
+  if (medials === "\u103D" && !UNICODE_TO_PRE_ONSET.has(baseConsonant + medials)) {
     const wRhyme = matchEncodeRhyme(text, pos + 1, "w");
     if (wRhyme) {
       const nextPos = pos + 1 + wRhyme.unicode.length;
