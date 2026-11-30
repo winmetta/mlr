@@ -181,6 +181,11 @@ for (const [k, list] of Object.entries(spec.rhymes.specialWords)) {
   }
 }
 
+// Special words may be several code points (`၎င်း`); try the longest first.
+const SPECIAL_WORD_ENCODE_LIST = Array.from(SPECIAL_WORD_ENCODE.entries())
+  .map(([unicode, key]) => ({ unicode, key }))
+  .sort((a, b) => b.unicode.length - a.unicode.length);
+
 const SPECIAL_WORD_KEYS = Array.from(SPECIAL_WORD_DECODE.keys()).sort((a, b) => b.length - a.length);
 const INDEPENDENT_DECODE_KEYS = Array.from(INDEPENDENT_DECODE_MAP.keys()).sort((a, b) => b.length - a.length);
 RHYME_DECODE_ENTRIES.sort((a, b) => b.key.length - a.key.length);
@@ -525,8 +530,12 @@ function encodeNonMyanmarRunAt(text: string, pos: number): EncodeStep {
 /** One symbol, special word, independent vowel, kinzi or syllable starting at `pos`. */
 function encodeMyanmarTokenAt(text: string, pos: number, strict: boolean): EncodeStep {
   const ch = text[pos];
-  const direct = SYMBOL_ENCODE.get(ch) ?? SPECIAL_WORD_ENCODE.get(ch);
-  if (direct) return { token: { mlr: direct, unicode: ch }, nextPos: pos + 1 };
+  const symbol = SYMBOL_ENCODE.get(ch);
+  if (symbol) return { token: { mlr: symbol, unicode: ch }, nextPos: pos + 1 };
+  const special = SPECIAL_WORD_ENCODE_LIST.find((w) => text.startsWith(w.unicode, pos));
+  if (special) {
+    return { token: { mlr: special.key, unicode: special.unicode }, nextPos: pos + special.unicode.length };
+  }
 
   if (ch === "\u1026" && text[pos + 1] === "\u1038") {
     const u = text.slice(pos, pos + 2);

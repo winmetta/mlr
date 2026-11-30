@@ -351,6 +351,22 @@ describe("MLR Spec Conformance", () => {
     });
   });
 
+  describe("14. ၎င်း", () => {
+    it("၎င်း has its own key and a lone ၎ is rejected", () => {
+      expect(encode("၎င်း")).toBe("Yin:");
+      expect(decode("Yin:")).toBe("၎င်း");
+      expect(encode("၎င်းတို့")).toBe("Yin:to.");
+      expect(encode("ယင်း")).toBe("ying:");
+      expect(() => encode("၎")).toThrow(MlrError);
+    });
+
+    it("round-trips inside running text", () => {
+      for (const text of ["သူ ၎င်း။", "၎င်းကို", "၎င်းင်း", "သူ ၎င်း၊ ယင်း"]) {
+        expect(decode(encode(text)), text).toBe(text);
+      }
+    });
+  });
+
   describe("12. Performance", () => {
     it.each([
       ["with spaces", "မင်္ဂလာပါ ကျေးဇူးတင်ပါတယ် ဓမ္မ သတိပဋ္ဌာန် ဘုရားရှိခိုး ".repeat(600)],

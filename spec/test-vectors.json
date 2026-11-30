@@ -30,6 +30,9 @@
     { "mlr": "kun", "unicode": "ကုန်", "description": "Explicit -un final" },
     { "mlr": "ywe.", "unicode": "၍", "description": "Special word ywe." },
     { "mlr": "hnai.", "unicode": "၌", "description": "Special word hnai." },
+    { "mlr": "Yin:", "unicode": "၎င်း", "description": "Aforementioned (၎ + င်း), distinct from ယင်း (ying:)" },
+    { "mlr": "Yin:to.", "unicode": "၎င်းတို့", "description": "၎င်း followed by an ordinary syllable" },
+    { "mlr": "ying:", "unicode": "ယင်း", "description": "The ordinary word keeps its own spelling" },
     { "mlr": "E.", "unicode": "၏", "description": "Special word E." },
     { "mlr": "I.", "unicode": "ဣ", "description": "Independent vowel I." },
     { "mlr": "I", "unicode": "ဤ", "description": "Independent vowel I" },
@@ -129,6 +132,7 @@
   ],
   "fuzzySuggestions": [
     { "input": "hnai", "expected": ["၌"] },
+    { "input": "yin:", "expected": ["ယင်း", "ရင်း", "ယဉ်း", "ရဉ်း", "၎င်း"] },
     { "input": "ei", "expected": ["၏"] },
     { "input": "ei.", "expected": ["၏"] },
     { "input": "ywe", "expected": ["ယွေ", "၍"] },
