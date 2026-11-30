@@ -3,13 +3,28 @@ import {
   DOT_BELOW,
   KINZI_UNICODE,
   MEDIAL_CHARS,
+  MlrError,
+  SYMBOL_DECODE,
+  SYMBOL_ENCODE,
   VIRAMA,
   VISARGA,
   VOWEL_CARRIER,
   applyTallAa,
+  isMyanmarBlock,
+  needsLiteralEscape,
   normalizeTallAaToShort,
   spec,
 } from "./spec.js";
+
+export interface EncodeOptions {
+  /**
+   * Default `true`: throw an `MlrError` for Myanmar-block characters MLR cannot
+   * represent (Shan, Mon, Karen and other extensions, or stray combining marks).
+   * `false` passes them through unchanged; the result is then not pure ASCII and
+   * is not guaranteed to round-trip.
+   */
+  strict?: boolean;
+}
 
 interface RhymeDecodeEntry {
   key: string;
@@ -30,6 +45,11 @@ interface DecodeStep {
 interface EncodeToken {
   mlr: string;
   unicode: string;
+  /**
+   * A non-Myanmar run. Neither MLR before it nor after it can merge with it, so it
+   * never needs a separator and starts a new segment for the separator check.
+   */
+  boundary?: boolean;
 }
 
 // Canonical explicit consonant key per Unicode consonant (first key in spec wins)
@@ -82,8 +102,7 @@ const isVowelOrMedialStart = (ch: string | undefined): boolean =>
 
 function registerOpenAndNasalRhymes(): void {
   for (const [rhymeKey, def] of Object.entries(spec.rhymes.openAndNasal)) {
-    const allKeys = [rhymeKey, ...(def.aliases ?? [])];
-    for (const k of allKeys) {
+    for (const k of [rhymeKey]) {
       if (def.creaky.length > 0) {
         for (const mod of spec.meta.toneModifiers.creaky) {
           RHYME_DECODE_ENTRIES.push({ key: `${k}${mod}`, unicode: def.creaky[0], endsInConsonant: false });
@@ -100,11 +119,6 @@ function registerOpenAndNasalRhymes(): void {
         for (const mod of spec.meta.toneModifiers.high) {
           RHYME_DECODE_ENTRIES.push({ key: `${k}${mod}`, unicode: def.high[0], endsInConsonant: false });
         }
-      }
-    }
-    for (const ha of def.highAlias ?? []) {
-      if (def.high.length > 0) {
-        RHYME_DECODE_ENTRIES.push({ key: ha, unicode: def.high[0], endsInConsonant: false });
       }
     }
     registerEncodeRhyme(def.creaky[0], `${rhymeKey}.`, Boolean(def.explicitOnly));
@@ -146,8 +160,7 @@ function registerIndependentVowel(
 
 function registerStoppedRhymes(): void {
   for (const [rhymeKey, def] of Object.entries(spec.rhymes.stopped)) {
-    const allKeys = [rhymeKey, ...(def.aliases ?? [])];
-    for (const k of allKeys) {
+    for (const k of [rhymeKey]) {
       if (def.finals.length > 0) {
         RHYME_DECODE_ENTRIES.push({ key: k, unicode: def.finals[0], endsInConsonant: true });
       }
@@ -233,7 +246,8 @@ function decodeConsonantOnsetAt(mlr: string, pos: number): DecodeStep | null {
 
 function decodeExplicitAsat(mlr: string, base: string, pos: number): DecodeStep {
   if (spec.meta.toneModifiers.creaky.includes(mlr[pos])) {
-    return { unicode: base + ASAT + DOT_BELOW, nextPos: pos + 1 };
+    // Canonical (NFC) order puts the dot below before the asat.
+    return { unicode: base + DOT_BELOW + ASAT, nextPos: pos + 1 };
   }
   if (spec.meta.toneModifiers.high.includes(mlr[pos])) {
     return { unicode: base + ASAT + VISARGA, nextPos: pos + 1 };
@@ -269,15 +283,54 @@ function decodeVowelInitialAt(mlr: string, pos: number): DecodeStep | null {
 }
 
 /**
+ * Read a `{...}` literal run starting at `start` (the opening brace).
+ * Inside it, `}}` is a literal `}` and a single `}` closes the run.
+ */
+function decodeLiteralAt(mlr: string, start: number): DecodeStep {
+  const { literalOpen: open, literalClose: close } = spec.meta.escapeKeys;
+  let text = "";
+  let i = start + open.length;
+  while (i < mlr.length) {
+    if (mlr.startsWith(close + close, i)) {
+      text += close;
+      i += close.length * 2;
+    } else if (mlr.startsWith(close, i)) {
+      return { unicode: text, nextPos: i + close.length };
+    } else {
+      text += mlr[i];
+      i += 1;
+    }
+  }
+  throw new MlrError(`Unclosed "${open}" at index ${start}`, start);
+}
+
+/**
  * Decode an explicit MLR ASCII string into canonical Myanmar Unicode.
+ * Throws `MlrError` on an unclosed `{` or a stray `}`.
  */
 export function decode(mlr: string): string {
   const sep = spec.meta.syllableSeparator;
   const kinziKey = spec.meta.escapeKeys.kinzi;
+  const { literalOpen, literalClose } = spec.meta.escapeKeys;
   let out = "";
   let i = 0;
 
   while (i < mlr.length) {
+    if (mlr.startsWith(literalOpen, i)) {
+      const literal = decodeLiteralAt(mlr, i);
+      out += literal.unicode;
+      i = literal.nextPos;
+      continue;
+    }
+    if (mlr.startsWith(literalClose, i)) {
+      throw new MlrError(`Unmatched "${literalClose}" at index ${i}`, i);
+    }
+    const symbol = SYMBOL_DECODE.get(mlr[i]);
+    if (symbol) {
+      out += symbol;
+      i += 1;
+      continue;
+    }
     if (mlr.startsWith(sep, i)) {
       i += sep.length;
       continue;
@@ -317,7 +370,39 @@ function matchEncodeRhyme(text: string, pos: number, prefixFilter?: string): Rhy
   return null;
 }
 
-function encodeConsonantAt(text: string, pos: number): { token: EncodeToken; nextPos: number } {
+function unsupportedOnset(
+  onsetUnicode: string,
+  pos: number,
+  endPos: number,
+  strict: boolean,
+): { token: EncodeToken; nextPos: number } {
+  if (strict) {
+    throw new MlrError(`Unsupported medial combination "${onsetUnicode}" at index ${pos}`, pos);
+  }
+  return { token: { mlr: onsetUnicode, unicode: onsetUnicode }, nextPos: endPos };
+}
+
+type EncodeStep = { token: EncodeToken; nextPos: number };
+
+/** Consonant + explicit asat (`k\\`), with an optional creaky or high tone. */
+function encodeAsatAt(text: string, pos: number, consKey: string): EncodeStep | null {
+  const creakyAsat = text[pos + 1] === DOT_BELOW && text[pos + 2] === ASAT;
+  if (text[pos + 1] !== ASAT && !creakyAsat) return null;
+  const toneMlr = creakyAsat ? "." : text[pos + 2] === VISARGA ? ":" : "";
+  const len = creakyAsat || toneMlr ? 3 : 2;
+  return {
+    token: { mlr: `${consKey}${spec.meta.escapeKeys.asat[0]}${toneMlr}`, unicode: text.slice(pos, pos + len) },
+    nextPos: pos + len,
+  };
+}
+
+function collectMedials(text: string, start: number): { medials: string; endPos: number } {
+  let endPos = start;
+  while (endPos < text.length && MEDIAL_CHARS.has(text[endPos])) endPos += 1;
+  return { medials: text.slice(start, endPos), endPos };
+}
+
+function encodeConsonantAt(text: string, pos: number, strict: boolean): EncodeStep {
   const baseConsonant = text[pos];
   const consKey = baseConsonant === VOWEL_CARRIER ? "A" : CONSONANT_TO_EXPLICIT.get(baseConsonant)!;
 
@@ -328,21 +413,10 @@ function encodeConsonantAt(text: string, pos: number): { token: EncodeToken; nex
     };
   }
 
-  if (text[pos + 1] === ASAT) {
-    const toneMlr = text[pos + 2] === DOT_BELOW ? "." : text[pos + 2] === VISARGA ? ":" : "";
-    const len = toneMlr ? 3 : 2;
-    return {
-      token: { mlr: `${consKey}${spec.meta.escapeKeys.asat[0]}${toneMlr}`, unicode: text.slice(pos, pos + len) },
-      nextPos: pos + len,
-    };
-  }
+  const asat = encodeAsatAt(text, pos, consKey);
+  if (asat) return asat;
 
-  let endPos = pos + 1;
-  let medials = "";
-  while (endPos < text.length && MEDIAL_CHARS.has(text[endPos])) {
-    medials += text[endPos];
-    endPos += 1;
-  }
+  const { medials, endPos } = collectMedials(text, pos + 1);
 
   if (medials === "\u103D") {
     const wRhyme = matchEncodeRhyme(text, pos + 1, "w");
@@ -353,6 +427,10 @@ function encodeConsonantAt(text: string, pos: number): { token: EncodeToken; nex
   }
 
   const onsetUnicode = baseConsonant + medials;
+  if (medials && !UNICODE_TO_PRE_ONSET.has(onsetUnicode) && !UNICODE_TO_POST_MEDIAL.has(medials)) {
+    // No MLR key for this medial combination: never drop it silently.
+    return unsupportedOnset(onsetUnicode, pos, endPos, strict);
+  }
   const onsetMlr =
     UNICODE_TO_PRE_ONSET.get(onsetUnicode) ??
     consKey + (medials ? UNICODE_TO_POST_MEDIAL.get(medials) ?? "" : "");
@@ -367,63 +445,121 @@ function encodeConsonantAt(text: string, pos: number): { token: EncodeToken; nex
   return { token: { mlr: bareMlr, unicode: onsetUnicode }, nextPos: endPos };
 }
 
+// MLR keys are a few characters long, so a token can only merge with the few tokens
+// before it. This many preceding tokens are re-decoded when checking a new one.
+const SEPARATOR_CHECK_WINDOW = 4;
+
+/**
+ * Join tokens, inserting the separator only where decoding would otherwise merge them.
+ *
+ * `decode` keeps no state across a separator or a non-Myanmar run, and keys are short,
+ * so each token is checked against the last few tokens of the current segment only.
+ * That keeps `encode` linear in the input length. Strict `encode` still verifies the
+ * whole result at the end, so a wrong decision here can never return corrupt output.
+ */
 function joinTokensWithSeparator(tokens: EncodeToken[], sep: string): string {
   let result = "";
-  let expectedUnicode = "";
+  let segment: EncodeToken[] = [];
   for (const token of tokens) {
-    const combinedUnicode = expectedUnicode + token.unicode;
-    if (result.length > 0 && decode(result + token.mlr) !== combinedUnicode) {
-      result += sep + token.mlr;
-    } else {
+    if (token.boundary) {
       result += token.mlr;
+      segment = [];
+      continue;
     }
-    expectedUnicode = combinedUnicode;
+    const recent = segment.slice(-SEPARATOR_CHECK_WINDOW);
+    const expected = recent.map((t) => t.unicode).join("") + token.unicode;
+    const candidate = recent.map((t) => t.mlr).join("") + token.mlr;
+    if (recent.length > 0 && decode(candidate) !== expected) {
+      result += sep;
+      segment = [];
+    }
+    result += token.mlr;
+    segment.push(token);
   }
   return result;
 }
 
+/** Wrap a non-Myanmar run in `{...}`, doubling any `}` inside it. */
+function escapeLiteral(run: string): string {
+  const { literalOpen: open, literalClose: close } = spec.meta.escapeKeys;
+  return open + run.split(close).join(close + close) + close;
+}
+
 /**
  * Encode Myanmar Unicode text into lossless explicit MLR ASCII.
- * Guarantees `decode(encode(unicode)) === unicode` for canonical Myanmar Unicode.
+ * Guarantees `decode(encode(unicode)) === unicode` for canonical Myanmar Unicode,
+ * including mixed text: non-Myanmar runs that MLR could misread (letters, digits,
+ * `- \\ + . : , | { }`) are wrapped in `{...}`; other runs pass through.
+ * Strict by default: throws `MlrError` for characters MLR cannot represent.
  */
-export function encode(unicode: string): string {
+export function encode(unicode: string, options: EncodeOptions = {}): string {
+  const strict = options.strict ?? true;
   const text = unicode.normalize("NFC");
   const tokens: EncodeToken[] = [];
   let i = 0;
 
   while (i < text.length) {
-    const specialMlr = SPECIAL_WORD_ENCODE.get(text[i]);
-    if (specialMlr) {
-      tokens.push({ mlr: specialMlr, unicode: text[i] });
-      i += 1;
-      continue;
-    }
-    if (text[i] === "\u1026" && text[i + 1] === "\u1038") {
-      const u = text.slice(i, i + 2);
-      tokens.push({ mlr: INDEPENDENT_ENCODE_MAP.get(u)!, unicode: u });
-      i += 2;
-      continue;
-    }
-    const indepMlr = INDEPENDENT_ENCODE_MAP.get(text[i]);
-    if (indepMlr) {
-      tokens.push({ mlr: indepMlr, unicode: text[i] });
-      i += 1;
-      continue;
-    }
-    if (text.startsWith(KINZI_UNICODE, i)) {
-      tokens.push({ mlr: spec.meta.escapeKeys.kinzi, unicode: KINZI_UNICODE });
-      i += KINZI_UNICODE.length;
-      continue;
-    }
-    if (CONSONANT_TO_EXPLICIT.has(text[i])) {
-      const step = encodeConsonantAt(text, i);
-      tokens.push(step.token);
-      i = step.nextPos;
-      continue;
-    }
-    tokens.push({ mlr: text[i], unicode: text[i] });
-    i += 1;
+    const step = isMyanmarBlock(text[i])
+      ? encodeMyanmarTokenAt(text, i, strict)
+      : encodeNonMyanmarRunAt(text, i);
+    tokens.push(step.token);
+    i = step.nextPos;
   }
 
-  return joinTokensWithSeparator(tokens, spec.meta.syllableSeparator);
+  const result = joinTokensWithSeparator(tokens, spec.meta.syllableSeparator);
+  if (strict) assertRoundTrips(text, result);
+  return result;
+}
+
+/** A maximal run of non-Myanmar text: escaped in `{...}` only if MLR could misread it. */
+function encodeNonMyanmarRunAt(text: string, pos: number): EncodeStep {
+  let end = pos + 1;
+  while (end < text.length && !isMyanmarBlock(text[end])) end += 1;
+  const run = text.slice(pos, end);
+  const token: EncodeToken = needsLiteralEscape(run)
+    ? { mlr: escapeLiteral(run), unicode: run, boundary: true }
+    : { mlr: run, unicode: run, boundary: true };
+  return { token, nextPos: end };
+}
+
+/** One symbol, special word, independent vowel, kinzi or syllable starting at `pos`. */
+function encodeMyanmarTokenAt(text: string, pos: number, strict: boolean): EncodeStep {
+  const ch = text[pos];
+  const direct = SYMBOL_ENCODE.get(ch) ?? SPECIAL_WORD_ENCODE.get(ch);
+  if (direct) return { token: { mlr: direct, unicode: ch }, nextPos: pos + 1 };
+
+  if (ch === "\u1026" && text[pos + 1] === "\u1038") {
+    const u = text.slice(pos, pos + 2);
+    return { token: { mlr: INDEPENDENT_ENCODE_MAP.get(u)!, unicode: u }, nextPos: pos + 2 };
+  }
+  const indepMlr = INDEPENDENT_ENCODE_MAP.get(ch);
+  if (indepMlr) return { token: { mlr: indepMlr, unicode: ch }, nextPos: pos + 1 };
+
+  if (text.startsWith(KINZI_UNICODE, pos)) {
+    const token = { mlr: spec.meta.escapeKeys.kinzi, unicode: KINZI_UNICODE };
+    return { token, nextPos: pos + KINZI_UNICODE.length };
+  }
+  if (CONSONANT_TO_EXPLICIT.has(ch)) return encodeConsonantAt(text, pos, strict);
+
+  if (strict) {
+    const hex = text.codePointAt(pos)!.toString(16).toUpperCase().padStart(4, "0");
+    throw new MlrError(`Unsupported character U+${hex} at index ${pos}`, pos);
+  }
+  return { token: { mlr: ch, unicode: ch }, nextPos: pos + 1 };
+}
+
+/**
+ * Last line of defence for the lossless guarantee: refuse to return MLR that
+ * decodes to something else (non-canonical input such as a non-tall `ာ` after
+ * `ဒ`, or onsets whose MLR key is shared with another letter such as `နျ`).
+ */
+function assertRoundTrips(text: string, mlr: string): void {
+  const decoded = decode(mlr);
+  if (decoded === text) return;
+  let index = 0;
+  while (index < text.length && text[index] === decoded[index]) index += 1;
+  throw new MlrError(
+    `Cannot encode losslessly near index ${index}: input is not canonical or has no unambiguous MLR form`,
+    index,
+  );
 }

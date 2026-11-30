@@ -1,12 +1,14 @@
 # MLR — Myanmar Lossless Romanization
 
-**MLR (Myanmar Lossless Romanization)** is an open, pure-ASCII, 100% bijective (lossless round-trip) Romanization standard for Burmese and Pāḷi in Myanmar Unicode (`U+1000`–`U+109F`), together with a reference TypeScript codec and fuzzy IME (`@winmetta/mlr`).
+**MLR (Myanmar Lossless Romanization)** is an open, pure-ASCII, 100% bijective (lossless round-trip) Romanization standard for Burmese and Pāḷi in Myanmar Unicode (`U+1000`–`U+104F`), together with a reference TypeScript codec and fuzzy IME (`@winmetta/mlr`).
 
-Every valid Myanmar Unicode string satisfies:
+Every canonical Burmese or Pāḷi string, including mixed text with Latin letters, digits and punctuation, satisfies:
 
 ```ts
 decode(encode(unicode)) === unicode
 ```
+
+Latin text and other literal text that MLR could misread is wrapped in `{…}`. `encode` is strict by default and throws an `MlrError` for characters MLR cannot represent (Shan, Mon, Karen and other extensions) rather than passing them through. See [spec/SPEC.md](spec/SPEC.md) §5–§6.
 
 ## Why MLR?
 
@@ -30,8 +32,10 @@ mlr/
 │       ├── src/
 │       │   ├── codec.ts        # encode(unicode) & decode(mlr)
 │       │   ├── ime.ts          # suggest(fuzzyInput) -> { mlr, unicode }[]
-│       │   ├── spec.ts         # Spec loader & tall-aa normalization
+│       │   ├── spec.ts         # Spec loader, MlrError & tall-aa normalization
 │       │   └── index.ts
+│       ├── scripts/
+│       │   └── sync-spec.mjs   # Copies spec/mlr-spec.json into the package at build time
 │       ├── tests/
 │       │   └── mlr.test.ts     # Vitest conformance suite
 │       └── package.json
@@ -49,18 +53,28 @@ import { decode, encode, suggest } from "@winmetta/mlr";
 encode("မင်္ဂလာပါ"); // "mng+glapa"
 decode("mng+glapa"); // "မင်္ဂလာပါ"
 
-encode("ကရုဏာ"); // "k'ru.Na"
-decode("k'ru.Na"); // "ကရုဏာ"
+encode("ကရုဏာ"); // "k-ru.Na"
+decode("k-ru.Na"); // "ကရုဏာ"
 
 encode("ဓမ္မ"); // "dhm+m"
 decode("dhm+m"); // "ဓမ္မ"
 
-// 2. Fuzzy IME suggestions
+// 2. Mixed text: literal runs are wrapped in {…}
+encode("Win Metta ဓမ္မ 2026"); // "{Win Metta }dhm+m{ 2026}"
+decode("{Win Metta }dhm+m{ 2026}"); // "Win Metta ဓမ္မ 2026"
+encode("၁၂၃။"); // "123|"
+
+// 3. Strict by default
+encode("ၵ"); // throws MlrError: Unsupported character U+1075 at index 0
+encode("ၵ", { strict: false }); // "ၵ" (not pure ASCII, not guaranteed to round-trip)
+
+// 4. Fuzzy IME suggestions
 suggest("kat");
 // [
 //   { mlr: "kat", unicode: "ကတ်" },
 //   { mlr: "kap", unicode: "ကပ်" }
 // ]
+// `mlr` is null for a candidate with no lossless MLR form (for example ယှ).
 ```
 
 ## Development

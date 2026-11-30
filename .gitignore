@@ -2,3 +2,8 @@ node_modules/
 dist/
 *.tsbuildinfo
 .DS_Store
+
+# Build-time copies made by packages/ts/scripts/sync-spec.mjs
+packages/ts/src/mlr-spec.json
+packages/ts/README.md
+packages/ts/LICENSE

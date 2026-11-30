@@ -7,7 +7,7 @@ Read [../.github/AGENTS.md](../.github/AGENTS.md) for organization-wide rules an
 ## 1. Repository Layout
 
 - `spec/SPEC.md`: Human-readable MLR specification (`v1.0.0`).
-- `spec/mlr-spec.json`: Single source of truth for consonants, medials, Grade 1–2 rhymes, round-trip separator rules, and tall-`ါ` / canonical Unicode normalization.
+- `spec/mlr-spec.json`: Single source of truth for consonants, medials, rhymes, round-trip separator rules, and tall-`ါ` / canonical Unicode normalization.
 - `spec/test-vectors.json`: Language-agnostic test cases shared across implementations.
 - `packages/ts/`: Reference TypeScript package (`@winmetta/mlr`).
 

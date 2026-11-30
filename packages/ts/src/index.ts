@@ -1,7 +1,8 @@
-export { encode, decode } from "./codec.js";
+export { encode, decode, type EncodeOptions } from "./codec.js";
 export { suggest, type Suggestion } from "./ime.js";
 export {
   spec,
+  MlrError,
   applyTallAa,
   normalizeTallAaToShort,
   type MlrSpec,
