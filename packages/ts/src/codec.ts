@@ -379,11 +379,27 @@ function unsupportedOnset(
   return { token: { mlr: onsetUnicode, unicode: onsetUnicode }, nextPos: endPos };
 }
 
-function encodeConsonantAt(
-  text: string,
-  pos: number,
-  strict: boolean,
-): { token: EncodeToken; nextPos: number } {
+type EncodeStep = { token: EncodeToken; nextPos: number };
+
+/** Consonant + explicit asat (`k\\`), with an optional creaky or high tone. */
+function encodeAsatAt(text: string, pos: number, consKey: string): EncodeStep | null {
+  const creakyAsat = text[pos + 1] === DOT_BELOW && text[pos + 2] === ASAT;
+  if (text[pos + 1] !== ASAT && !creakyAsat) return null;
+  const toneMlr = creakyAsat ? "." : text[pos + 2] === VISARGA ? ":" : "";
+  const len = creakyAsat || toneMlr ? 3 : 2;
+  return {
+    token: { mlr: `${consKey}${spec.meta.escapeKeys.asat[0]}${toneMlr}`, unicode: text.slice(pos, pos + len) },
+    nextPos: pos + len,
+  };
+}
+
+function collectMedials(text: string, start: number): { medials: string; endPos: number } {
+  let endPos = start;
+  while (endPos < text.length && MEDIAL_CHARS.has(text[endPos])) endPos += 1;
+  return { medials: text.slice(start, endPos), endPos };
+}
+
+function encodeConsonantAt(text: string, pos: number, strict: boolean): EncodeStep {
   const baseConsonant = text[pos];
   const consKey = baseConsonant === VOWEL_CARRIER ? "A" : CONSONANT_TO_EXPLICIT.get(baseConsonant)!;
 
@@ -394,22 +410,10 @@ function encodeConsonantAt(
     };
   }
 
-  const creakyAsat = text[pos + 1] === DOT_BELOW && text[pos + 2] === ASAT;
-  if (text[pos + 1] === ASAT || creakyAsat) {
-    const toneMlr = creakyAsat ? "." : text[pos + 2] === VISARGA ? ":" : "";
-    const len = creakyAsat || toneMlr ? 3 : 2;
-    return {
-      token: { mlr: `${consKey}${spec.meta.escapeKeys.asat[0]}${toneMlr}`, unicode: text.slice(pos, pos + len) },
-      nextPos: pos + len,
-    };
-  }
+  const asat = encodeAsatAt(text, pos, consKey);
+  if (asat) return asat;
 
-  let endPos = pos + 1;
-  let medials = "";
-  while (endPos < text.length && MEDIAL_CHARS.has(text[endPos])) {
-    medials += text[endPos];
-    endPos += 1;
-  }
+  const { medials, endPos } = collectMedials(text, pos + 1);
 
   if (medials === "\u103D") {
     const wRhyme = matchEncodeRhyme(text, pos + 1, "w");
@@ -420,11 +424,7 @@ function encodeConsonantAt(
   }
 
   const onsetUnicode = baseConsonant + medials;
-  if (
-    medials &&
-    !UNICODE_TO_PRE_ONSET.has(onsetUnicode) &&
-    !UNICODE_TO_POST_MEDIAL.has(medials)
-  ) {
+  if (medials && !UNICODE_TO_PRE_ONSET.has(onsetUnicode) && !UNICODE_TO_POST_MEDIAL.has(medials)) {
     // No MLR key for this medial combination: never drop it silently.
     return unsupportedOnset(onsetUnicode, pos, endPos, strict);
   }
@@ -477,64 +477,53 @@ export function encode(unicode: string, options: EncodeOptions = {}): string {
   let i = 0;
 
   while (i < text.length) {
-    if (!isMyanmarBlock(text[i])) {
-      let end = i + 1;
-      while (end < text.length && !isMyanmarBlock(text[end])) end += 1;
-      const run = text.slice(i, end);
-      if (needsLiteralEscape(run)) {
-        tokens.push({ mlr: escapeLiteral(run), unicode: run, literal: true });
-      } else {
-        tokens.push({ mlr: run, unicode: run });
-      }
-      i = end;
-      continue;
-    }
-    const symbolMlr = SYMBOL_ENCODE.get(text[i]);
-    if (symbolMlr) {
-      tokens.push({ mlr: symbolMlr, unicode: text[i] });
-      i += 1;
-      continue;
-    }
-    const specialMlr = SPECIAL_WORD_ENCODE.get(text[i]);
-    if (specialMlr) {
-      tokens.push({ mlr: specialMlr, unicode: text[i] });
-      i += 1;
-      continue;
-    }
-    if (text[i] === "\u1026" && text[i + 1] === "\u1038") {
-      const u = text.slice(i, i + 2);
-      tokens.push({ mlr: INDEPENDENT_ENCODE_MAP.get(u)!, unicode: u });
-      i += 2;
-      continue;
-    }
-    const indepMlr = INDEPENDENT_ENCODE_MAP.get(text[i]);
-    if (indepMlr) {
-      tokens.push({ mlr: indepMlr, unicode: text[i] });
-      i += 1;
-      continue;
-    }
-    if (text.startsWith(KINZI_UNICODE, i)) {
-      tokens.push({ mlr: spec.meta.escapeKeys.kinzi, unicode: KINZI_UNICODE });
-      i += KINZI_UNICODE.length;
-      continue;
-    }
-    if (CONSONANT_TO_EXPLICIT.has(text[i])) {
-      const step = encodeConsonantAt(text, i, strict);
-      tokens.push(step.token);
-      i = step.nextPos;
-      continue;
-    }
-    if (strict) {
-      const hex = text.codePointAt(i)!.toString(16).toUpperCase().padStart(4, "0");
-      throw new MlrError(`Unsupported character U+${hex} at index ${i}`, i);
-    }
-    tokens.push({ mlr: text[i], unicode: text[i] });
-    i += 1;
+    const step = isMyanmarBlock(text[i])
+      ? encodeMyanmarTokenAt(text, i, strict)
+      : encodeNonMyanmarRunAt(text, i);
+    tokens.push(step.token);
+    i = step.nextPos;
   }
 
   const result = joinTokensWithSeparator(tokens, spec.meta.syllableSeparator);
   if (strict) assertRoundTrips(text, result);
   return result;
+}
+
+/** A maximal run of non-Myanmar text: escaped in `{...}` only if MLR could misread it. */
+function encodeNonMyanmarRunAt(text: string, pos: number): EncodeStep {
+  let end = pos + 1;
+  while (end < text.length && !isMyanmarBlock(text[end])) end += 1;
+  const run = text.slice(pos, end);
+  const token: EncodeToken = needsLiteralEscape(run)
+    ? { mlr: escapeLiteral(run), unicode: run, literal: true }
+    : { mlr: run, unicode: run };
+  return { token, nextPos: end };
+}
+
+/** One symbol, special word, independent vowel, kinzi or syllable starting at `pos`. */
+function encodeMyanmarTokenAt(text: string, pos: number, strict: boolean): EncodeStep {
+  const ch = text[pos];
+  const direct = SYMBOL_ENCODE.get(ch) ?? SPECIAL_WORD_ENCODE.get(ch);
+  if (direct) return { token: { mlr: direct, unicode: ch }, nextPos: pos + 1 };
+
+  if (ch === "\u1026" && text[pos + 1] === "\u1038") {
+    const u = text.slice(pos, pos + 2);
+    return { token: { mlr: INDEPENDENT_ENCODE_MAP.get(u)!, unicode: u }, nextPos: pos + 2 };
+  }
+  const indepMlr = INDEPENDENT_ENCODE_MAP.get(ch);
+  if (indepMlr) return { token: { mlr: indepMlr, unicode: ch }, nextPos: pos + 1 };
+
+  if (text.startsWith(KINZI_UNICODE, pos)) {
+    const token = { mlr: spec.meta.escapeKeys.kinzi, unicode: KINZI_UNICODE };
+    return { token, nextPos: pos + KINZI_UNICODE.length };
+  }
+  if (CONSONANT_TO_EXPLICIT.has(ch)) return encodeConsonantAt(text, pos, strict);
+
+  if (strict) {
+    const hex = text.codePointAt(pos)!.toString(16).toUpperCase().padStart(4, "0");
+    throw new MlrError(`Unsupported character U+${hex} at index ${pos}`, pos);
+  }
+  return { token: { mlr: ch, unicode: ch }, nextPos: pos + 1 };
 }
 
 /**
