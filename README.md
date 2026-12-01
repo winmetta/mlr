@@ -36,9 +36,10 @@ mlr/
 │   ├── glossary.md             # Terms, short forms, standards and script terms
 │   └── my/                     # Burmese (မြန်မာ) translations of both pages
 ├── spec/
-│   ├── SPEC.md                 # Human-readable standard (v1.0.0)
+│   ├── SPEC.md                 # Human-readable standard (v2.0.0)
 │   ├── mlr-spec.json           # Machine-readable lookup & normalization tables
-│   └── test-vectors.json       # Language-agnostic conformance test vectors
+│   ├── test-vectors.json       # Language-agnostic conformance test vectors
+│   └── v1/                     # The superseded v1.0.0 standard, kept for reference
 ├── packages/
 │   └── ts/                     # @winmetta/mlr TypeScript codec & IME
 │       ├── src/
@@ -62,31 +63,42 @@ mlr/
 import { decode, encode, suggest } from "@winmetta/mlr";
 
 // 1. Lossless round-trip codec
-encode("မင်္ဂလာပါ"); // "mng+glapa"
-decode("mng+glapa"); // "မင်္ဂလာပါ"
+encode("မင်္ဂလာပါ"); // "mangxgalaapaa"
+decode("mangxgalaapaa"); // "မင်္ဂလာပါ"
 
-encode("ကရုဏာ"); // "k-ru.Na"
-decode("k-ru.Na"); // "ကရုဏာ"
+encode("အောင်"); // "aung" (no consonant means အ)
+decode("kan aung"); // "ကန် အောင်"
 
-encode("ဓမ္မ"); // "dhm+m"
-decode("dhm+m"); // "ဓမ္မ"
+encode("ကန်အောင်"); // "kan-aung" (a separator keeps the two syllables apart)
+decode("kanaung"); // "ကနောင်"
+
+encode("ဓမ္မ"); // "dhamxma"
+decode("dhamxma"); // "ဓမ္မ"
 
 // 2. Mixed text: literal runs are wrapped in {…}
-encode("Win Metta ဓမ္မ 2026"); // "{Win Metta }dhm+m{ 2026}"
-decode("{Win Metta }dhm+m{ 2026}"); // "Win Metta ဓမ္မ 2026"
+encode("Win Metta ဓမ္မ 2026"); // "{Win Metta }dhamxma{ 2026}"
+decode("{Win Metta }dhamxma{ 2026}"); // "Win Metta ဓမ္မ 2026"
 encode("၁၂၃။"); // "123|"
 
 // 3. Strict by default
 encode("ၵ"); // throws MlrError: Unsupported character U+1075 at index 0
 encode("ၵ", { strict: false }); // "ၵ" (not pure ASCII, not guaranteed to round-trip)
 
-// 4. Fuzzy IME suggestions
+// 4. A consonant needs a vowel letter, and some input is an error
+decode("ka"); // "က"
+decode("k"); // throws MlrError: A consonant needs a vowel letter at index 0
+decode("kaaung"); // throws MlrError: write "ka-aung"
+
+// 5. Fuzzy IME suggestions
 suggest("kat");
 // [
 //   { mlr: "kat", unicode: "ကတ်" },
 //   { mlr: "kap", unicode: "ကပ်" }
 // ]
 // `mlr` is null for a candidate with no lossless MLR form, for example a rare medial combination.
+
+suggest("dhamma"); // ဓမ္မ first (the doubled consonant is a stack), then ဓမ်မ
+suggest("kar"); // ကာ (`ar` is an IME spelling of `aa`)
 ```
 
 ## Development

@@ -45,7 +45,7 @@ written as `U+XXXX`.
 | **Pyidaungsu**, **Myanmar3** | Burmese fonts that follow Unicode. |
 | **Myanmar block** | The part of Unicode reserved for the Myanmar script: `U+1000` to `U+109F`. MLR covers `U+1000` to `U+104F`. |
 | **RFC** | "Request for Comments". The name of an IETF internet standard document, such as RFC 3629. |
-| **Semantic versioning (SemVer)** | A version-number scheme (`MAJOR.MINOR.PATCH`) where a change that breaks users bumps the major number. MLR's spec is `v1.0.0`. |
+| **Semantic versioning (SemVer)** | A version-number scheme (`MAJOR.MINOR.PATCH`) where a change that breaks users bumps the major number. MLR's spec is `v2.0.0`. |
 
 ## 3. Text and encoding terms
 
@@ -84,7 +84,7 @@ written as `U+XXXX`.
 | **Fuzzy input** | Loose typing that the IME accepts even if it is not exact, such as `kay` for `ကေ`. MLR's `suggest()` turns fuzzy input into exact candidates. |
 | **Candidate / suggestion** | One possible answer an IME offers for what you typed. You pick the right one. |
 | **Explicit mode** | MLR's strict spelling: one key per character, no guessing. `decode()` accepts only this form. |
-| **Fuzzy key** | An extra spelling only the IME accepts, such as `c` for `စ`. |
+| **Fuzzy key** | An extra spelling only the IME accepts, such as `c` for `စ` (`ca` is `စ`). |
 | **Phonetic typing** | Typing by sound. Easy to learn but ambiguous, because different Burmese letters can sound alike. |
 | **Romanization** | Writing a language in the Latin alphabet. |
 | **Transliteration** | Converting text letter by letter between scripts, keeping the spelling. MLR is a transliteration (spelling-preserving). |
@@ -96,23 +96,23 @@ written as `U+XXXX`.
 | --- | --- | --- |
 | **Burmese / Myanmar** | The language and its script. Official name: Myanmar. "Burmese" is the common English name for the language. | |
 | **Pāḷi** | The scriptural language of Theravāda Buddhism, written in Myanmar script in Myanmar. | |
-| **Consonant** | A base letter, such as `က`. It carries the inherent vowel _a_. | `k` = `က` |
-| **Medial** | A sign added after a consonant to modify its sound: `ျ`, `ြ`, `ွ`, `ှ`. | `kyw` = `ကျွ` |
+| **Consonant** | A base letter, such as `က`. It carries the inherent vowel _a_. | `ka` = `က` |
+| **Medial** | A sign added after a consonant to modify its sound: `ျ`, `ြ`, `ွ`, `ှ`. | `kywa` = `ကျွ` |
 | **Vowel sign** | A mark that sets the vowel. `ေ` is stored after its consonant but displayed before it. | |
-| **Tone mark** | Marks that set the tone: dot below `့` (creaky) and visarga `း` (high). | `ki.` = `ကိ`, `ka:` = `ကား` |
-| **Asat (`်`)** | `U+103A`. The "killer" sign that silences a consonant's vowel. | `k\` = `က်` |
-| **Virama (`္`)** | `U+1039`. An invisible-looking sign that stacks the next consonant under the previous one. | `dhm+m` = `ဓမ္မ` |
-| **Kinzi (`င်္`)** | A special stacked form of `င` written above a following consonant. | `mng+glapa` = `မင်္ဂလာပါ` |
+| **Tone mark** | Marks that set the tone: dot below `့` (creaky) and visarga `း` (high). | `ke.` = `ကေ့`, `kaa:` = `ကား` |
+| **Asat (`်`)** | `U+103A`. The "killer" sign that silences a consonant's vowel. | `kf` = `က်` |
+| **Virama (`္`)** | `U+1039`. An invisible-looking sign that stacks the next consonant under the previous one. | `dhamxma` = `ဓမ္မ` |
+| **Kinzi (`င်္`)** | A special stacked form of `င` written above a following consonant. | `mangxgalaapaa` = `မင်္ဂလာပါ` |
 | **Anusvara (`ံ`)** | `U+1036`. A nasal sign. MLR writes it `M` to tell `ကံ` from `ကမ်`. | `kaM` = `ကံ` |
 | **Visarga (`း`)** | `U+1038`. The sign for high tone. | |
 | **Tall aa (`ါ`)** | `U+102B`. The "tall" form of `ာ` (`U+102C`) used after `ခ ဂ င ဒ ပ ဝ` when there is no medial. MLR enforces it when encoding. | |
-| **Ha-hto (`ှ`)** | `U+103E`. A medial that adds breathiness. Typed before the consonant in MLR, stored after it in Unicode. | `hm` = `မှ` |
-| **Retroflex** | A group of Pāḷi consonants pronounced with the tongue curled back: `ဋ ဌ ဍ ဎ ဏ`. In MLR they use uppercase letters. | `T`, `N` |
-| **Dental** | Consonants pronounced with the tongue at the teeth: `တ ထ ဒ ဓ န`. In MLR these use lowercase letters. | `t`, `n` |
-| **Aspirated** | Pronounced with a puff of air. In MLR the consonant is followed by `h`. | `kh` = `ခ` |
+| **Ha-hto (`ှ`)** | `U+103E`. A medial that adds breathiness. Typed before the consonant in MLR, stored after it in Unicode. | `hma` = `မှ` |
+| **Retroflex** | A group of Pāḷi consonants pronounced with the tongue curled back: `ဋ ဌ ဍ ဎ ဏ`. In MLR they use uppercase letters. | `Ta`, `Na` |
+| **Dental** | Consonants pronounced with the tongue at the teeth: `တ ထ ဒ ဓ န`. In MLR these use lowercase letters. | `ta`, `na` |
+| **Aspirated** | Pronounced with a puff of air. In MLR the consonant is followed by `h`. | `kha` = `ခ` |
 | **Syllable** | A single beat of sound. MLR syllables follow `[Initial] + [Medial] + [Rhyme] + [Tone]`. | |
-| **Vowel carrier (`အ`)** | A letter used to carry a vowel when a syllable has no consonant. | `A`, `a.` |
-| **Syllable separator (`-`)** | Inserted by `encode()` only when needed so `decode()` cannot misread two syllables as one. | `k-ru.Na` |
+| **Vowel carrier (`အ`)** | A letter used to carry a vowel when a syllable has no consonant. | `a` = `အ`, `aung` = `အောင်` |
+| **Syllable separator (`-`)** | Inserted by `encode()` only when needed so `decode()` cannot misread two syllables as one. | `kan-aung` = `ကန်အောင်` |
 
 ## 6. Project terms
 
