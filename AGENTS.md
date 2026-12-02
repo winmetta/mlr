@@ -6,8 +6,8 @@ Read [../.github/AGENTS.md](../.github/AGENTS.md) for organization-wide rules an
 
 ## 1. Repository Layout
 
-- `docs/text-basics.md` and `docs/glossary.md`: Plain-language explainer and glossary for non-technical readers. Add a term to the glossary when the spec or code introduces one, and keep the beginner page free of jargon. `docs/my/` holds the Burmese translations: update them with the English pages.
-- `spec/SPEC.md`: Human-readable MLR specification (`v1.0.0`).
+- `docs/text-basics.md`, `docs/how-it-works.md`, `docs/compare.md` and `docs/glossary.md`: Plain-language explainers, a comparison with other systems and a glossary for non-technical readers. The Win Metta platform's MLR Burmese Typing mini app shows all four in its Help dialog (vendored with `npm run mlr:sync`), so keep them self-contained: relative links only, a `English | မြန်မာ` line under the title, and no mention of the app. Add a term to the glossary when the spec or code introduces one, and keep the beginner page free of jargon. `docs/my/` holds the Burmese translations: update them with the English pages.
+- `spec/SPEC.md`: Human-readable MLR specification (`v1.0.0`). MLR has not been released yet, so design changes are still part of v1.0.0. After the first public release, bump the minor and patch version for changes that do not break existing MLR text (v1.1.0, v1.1.1) and the major version for breaking changes (v2.0.0).
 - `spec/mlr-spec.json`: Single source of truth for consonants, medials, rhymes, round-trip separator rules, and tall-`ါ` / canonical Unicode normalization.
 - `spec/test-vectors.json`: Language-agnostic test cases shared across implementations.
 - `packages/ts/`: Reference TypeScript package (`@winmetta/mlr`).

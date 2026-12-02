@@ -115,7 +115,7 @@ The most common recipe is **UTF-8**. It is clever and economical:
 | `é` | `U+00E9` | 2 |
 | `က` | `U+1000` | 3 |
 | `ဓမ္မ` | `U+1013 U+1019 U+1039 U+1019` | 12 |
-| `dhm+m` | (plain ASCII) | 5 |
+| `dhamxma` | (plain ASCII) | 7 |
 
 Think of it as **packing a suitcase**: small, common things take little space,
 rarer things take more. Both sides must know the packing method, otherwise the
@@ -177,11 +177,11 @@ using only the 128 ASCII characters, **in a way that never loses information**.
 with, like zipping and unzipping a file:
 
 ```text
-ဓမ္မ   --encode-->   dhm+m   --decode-->   ဓမ္မ
+ဓမ္မ   --encode-->   dhamxma   --decode-->   ဓမ္မ
 ```
 
-Each Burmese letter has its own MLR spelling, so `ဏ` is `N` and `န` is
-`n`. They are never confused.
+Each Burmese letter has its own MLR spelling, so `ဏ` is `Na` and `န` is
+`na`. They are never confused.
 
 This is useful when:
 
