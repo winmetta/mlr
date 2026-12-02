@@ -24,6 +24,8 @@ Latin text and other literal text that MLR could misread is wrapped in `{…}`. 
 | Document | Read it to |
 | --- | --- |
 | [Text basics](docs/text-basics.md) ([မြန်မာ](docs/my/text-basics.md)) | Understand ASCII, Unicode, encoding and keyboard input in plain words, with examples. No technical background needed. |
+| [How MLR works](docs/how-it-works.md) ([မြန်မာ](docs/my/how-it-works.md)) | See how a syllable is spelled and why the spelling always decodes back to the same Burmese. |
+| [MLR compared with other systems](docs/compare.md) ([မြန်မာ](docs/my/compare.md)) | Compare MLR with MLCTS, ALA-LC, Burglish, Zawgyi, Win Innwa and Myanmar Unicode. |
 | [Glossary](docs/glossary.md) ([မြန်မာ](docs/my/glossary.md)) | Look up a term, an organization's short form (ISO, MLCTS, ALA-LC and so on), a standard (UTF-8, NFC) or a Burmese script term. |
 | [SPEC.md](spec/SPEC.md) | Read the full MLR standard. |
 
@@ -33,8 +35,10 @@ Latin text and other literal text that MLR could misread is wrapped in `{…}`. 
 mlr/
 ├── docs/
 │   ├── text-basics.md          # ASCII, Unicode and encoding explained for beginners
+│   ├── how-it-works.md         # How a syllable is spelled and why MLR is lossless
+│   ├── compare.md              # MLR compared with MLCTS, ALA-LC, Burglish, Zawgyi and others
 │   ├── glossary.md             # Terms, short forms, standards and script terms
-│   └── my/                     # Burmese (မြန်မာ) translations of both pages
+│   └── my/                     # Burmese (မြန်မာ) translations of all four pages
 ├── spec/
 │   ├── SPEC.md                 # Human-readable standard (v2.0.0)
 │   ├── mlr-spec.json           # Machine-readable lookup & normalization tables

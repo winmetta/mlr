@@ -6,7 +6,7 @@ Read [../.github/AGENTS.md](../.github/AGENTS.md) for organization-wide rules an
 
 ## 1. Repository Layout
 
-- `docs/text-basics.md` and `docs/glossary.md`: Plain-language explainer and glossary for non-technical readers. Add a term to the glossary when the spec or code introduces one, and keep the beginner page free of jargon. `docs/my/` holds the Burmese translations: update them with the English pages.
+- `docs/text-basics.md`, `docs/how-it-works.md`, `docs/compare.md` and `docs/glossary.md`: Plain-language explainers, a comparison with other systems and a glossary for non-technical readers. The Win Metta platform's MLR Burmese Typing mini app shows all four in its Help dialog (vendored with `npm run mlr:sync`), so keep them self-contained: relative links only, a `English | မြန်မာ` line under the title, and no mention of the app. Add a term to the glossary when the spec or code introduces one, and keep the beginner page free of jargon. `docs/my/` holds the Burmese translations: update them with the English pages.
 - `spec/SPEC.md`: Human-readable MLR specification (`v2.0.0`). `spec/v1/` holds the superseded v1.0.0 spec, tables and vectors for reference only: do not edit them.
 - `spec/mlr-spec.json`: Single source of truth for consonants, medials, rhymes, round-trip separator rules, and tall-`ါ` / canonical Unicode normalization.
 - `spec/test-vectors.json`: Language-agnostic test cases shared across implementations.
