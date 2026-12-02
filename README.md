@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" alt="MLR logo: a Burmese letter and the Latin letters ka, joined by round-trip arrows" width="160" height="160">
+  <img src="docs/logo.svg" alt="MLR logo: the Burmese letters မလရ and the Latin letters MLR, joined by round-trip arrows" width="160" height="160">
 </p>
 
 # MLR — Myanmar Lossless Romanization
