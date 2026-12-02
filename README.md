@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.svg" alt="MLR logo: a Burmese letter and the Latin letters ka, joined by round-trip arrows" width="160" height="160">
+</p>
+
 # MLR — Myanmar Lossless Romanization
 
 **MLR (Myanmar Lossless Romanization)** is an open, pure-ASCII, 100% bijective (lossless round-trip) Romanization standard for Burmese and Pāḷi in Myanmar Unicode (`U+1000`–`U+104F`), together with a reference TypeScript codec and fuzzy IME (`@winmetta/mlr`).
@@ -38,6 +42,7 @@ mlr/
 │   ├── how-it-works.md         # How a syllable is spelled and why MLR is lossless
 │   ├── compare.md              # MLR compared with MLCTS, ALA-LC, Burglish, Zawgyi and others
 │   ├── glossary.md             # Terms, short forms, standards and script terms
+│   ├── logo.svg                # The MLR logo
 │   └── my/                     # Burmese (မြန်မာ) translations of all four pages
 ├── spec/
 │   ├── SPEC.md                 # Human-readable standard (v1.0.0)
