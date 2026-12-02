@@ -1,17 +1,17 @@
-# MLR — Myanmar Lossless Romanization (v2.0.0)
+# MLR — Myanmar Lossless Romanization (v1.0.0)
 
 <!-- markdownlint-disable MD060 -->
 <!-- Prettier and markdownlint count Burmese combining marks differently, so table pipes cannot satisfy both. -->
 
-**Status:** v2.0.0, decided in conversation on 2026-11-30 and implemented by the TypeScript codec in `packages/ts`. It replaces v1.0.0, which is kept in [v1/](v1/) for reference only. The machine-readable tables are in [mlr-spec.json](mlr-spec.json) and the conformance cases in [test-vectors.json](test-vectors.json). Implementing the draft turned up a few places where it disagreed with itself; §10 lists how each was settled.
+**Status:** v1.0.0, not yet released. The design was decided in conversation on 2026-11-30 and is implemented by the TypeScript codec in `packages/ts`. It replaces an early draft of v1.0.0 that nobody used; that draft is only in the git history. Until the first public release, design changes stay part of v1.0.0. The machine-readable tables are in [mlr-spec.json](mlr-spec.json) and the conformance cases in [test-vectors.json](test-vectors.json). Implementing the draft turned up a few places where it disagreed with itself; §10 lists how each was settled.
 
 **Scope:** Burmese and Pāḷi in Myanmar Unicode (`U+1000`–`U+104F`), pure ASCII output, and a fuzzy IME layer. Other Myanmar-block characters (`U+1050`–`U+109F` and the Shan/Mon letters `ဢ`, `ဨ`, `ဳ`, `ဴ`, `ဵ`) are out of scope (§8).
 
 **Goal:** stay lossless (`decode(encode(unicode)) === unicode`), but read like the way most Burmese people already write Burmese in Roman letters: `aung` is အောင်, `ka` is က, `kaa` is ကာ.
 
-## 0. What changes from v1
+## 0. What changed from the early draft
 
-| Area               | v1                                                                      | v2                                                                                    |
+| Area               | Early draft                                                             | v1.0.0                                                                                |
 | ------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Bare consonant     | `k` is က                                                                | `k` alone is invalid; `ka` is က                                                       |
 | Long vowels        | `ka` ကာ, `ki` ကီ, `ku` ကူ                                                 | `kaa` ကာ, `kii` ကီ, `kuu` ကူ; `ka`, `ki`, `ku` are the short (creaky) forms က, ကိ, ကု     |
@@ -45,18 +45,18 @@ Syllable = [Initial C] + [Medial M] + Vowel V + [Tone T]      (a syllable with a
 
 One explicit spelling per character. Add a vowel letter to make a syllable (`ka`, `kha`). The key is the part before the vowel.
 
-| Group     | Key                          | Unicode       | Notes                                         |
-| --------- | ---------------------------- | ------------- | --------------------------------------------- |
-| Velar     | `k` `kh` `g` `gh` `ng`       | က ခ ဂ ဃ င     |                                               |
-| Palatal   | `s` `hs` `z` `zh` `Ny` `ny`  | စ ဆ ဇ ဈ ဉ ည   |                                               |
-| Retroflex | `T` `Ht` `D` `Dh` `N`        | ဋ ဌ ဍ ဎ ဏ     | uppercase first letter                        |
-| Dental    | `t` `ht` `d` `dh` `n`        | တ ထ ဒ ဓ န     |                                               |
-| Labial    | `p` `ph` `b` `bh` `m`        | ပ ဖ ဘ ဗ မ     | **`b` is ဘ and `bh` is ဗ**, the reverse of v1 |
-| Sonorant  | `y` `r` `l` `w` `th` `h` `L` | ယ ရ လ ဝ သ ဟ ဠ |                                               |
+| Group     | Key                          | Unicode       | Notes                                                      |
+| --------- | ---------------------------- | ------------- | ---------------------------------------------------------- |
+| Velar     | `k` `kh` `g` `gh` `ng`       | က ခ ဂ ဃ င     |                                                            |
+| Palatal   | `s` `hs` `z` `zh` `Ny` `ny`  | စ ဆ ဇ ဈ ဉ ည   |                                                            |
+| Retroflex | `T` `Ht` `D` `Dh` `N`        | ဋ ဌ ဍ ဎ ဏ     | uppercase first letter                                     |
+| Dental    | `t` `ht` `d` `dh` `n`        | တ ထ ဒ ဓ န     |                                                            |
+| Labial    | `p` `ph` `b` `bh` `m`        | ပ ဖ ဘ ဗ မ     | **`b` is ဘ and `bh` is ဗ**, the reverse of the early draft |
+| Sonorant  | `y` `r` `l` `w` `th` `h` `L` | ယ ရ လ ဝ သ ဟ ဠ |                                                            |
 
 The vowel carrier အ has no key of its own (§5).
 
-**Aliases (IME only, `decode()` rejects them):** `c` စ, `ch` ဆ, `j` ဇ, `jh` ဈ, `v` ဗ, plus the v1 aliases that are not replaced here (`NY`, `HT`, `DH` and so on).
+**Aliases (IME only, `decode()` rejects them):** `c` စ, `ch` ဆ, `j` ဇ, `jh` ဈ, `v` ဗ, plus the early-draft aliases that are not replaced here (`NY`, `HT`, `DH` and so on).
 
 ## 3. Vowels and tones
 
@@ -74,9 +74,9 @@ Tone marks: `.` creaky, `:` high, nothing for low or plain. For the open vowels 
 | ae    | `kae.` ကဲ့   | `kae` ကယ်    | `kae:` ကဲ   |
 | aw    | `kaw.` ကော့ | `kaw` ကော်   | `kaw:` ကော |
 
-`e` is the exception to doubling: ေ is already the plain sign, so `ke` is ကေ and `ke.` is ကေ့ (the same as v1). `o`, `ae` and `aw` follow `e` and keep their v1 spellings. Keys that end in a tone mark (`kaw:`, `kan.`) are never skipped by the reading rule in §1.
+`e` is the exception to doubling: ေ is already the plain sign, so `ke` is ကေ and `ke.` is ကေ့ (the same as the early draft). `o`, `ae` and `aw` follow `e` and keep their early-draft spellings. Keys that end in a tone mark (`kaw:`, `kan.`) are never skipped by the reading rule in §1.
 
-**Closed vowels and stopped endings keep their v1 spellings and tones (the full list is in [mlr-spec.json](mlr-spec.json)):** `kan` ကန်, `kan.` ကန့်, `kan:` ကန်း, `kaung` ကောင်, `kaung:` ကောင်း, `ket` ကက်, `kat` ကတ်, `king` ကင်, `kam` ကမ်, `kaM` ကံ and so on. Because these rhymes contain a vowel letter, `kan` needs no `a` after the `k`.
+**Closed vowels and stopped endings keep their early-draft spellings and tones (the full list is in [mlr-spec.json](mlr-spec.json)):** `kan` ကန်, `kan.` ကန့်, `kan:` ကန်း, `kaung` ကောင်, `kaung:` ကောင်း, `ket` ကက်, `kat` ကတ်, `king` ကင်, `kam` ကမ်, `kaM` ကံ and so on. Because these rhymes contain a vowel letter, `kan` needs no `a` after the `k`.
 
 **Invalid in the explicit spelling:** `ka:`, `ki:` and `ku:`, because a high tone on a short vowel does not exist. The IME accepts them as aliases for `kaa:`, `kii:` and `kuu:`. `ka.`, `ki.` and `ku.` are also invalid (the short vowel is already the creaky form) and are IME aliases for `ka`, `ki` and `ku`.
 
@@ -116,7 +116,7 @@ A bare consonant before `f` or `x` is an ending, so it needs no vowel letter (`N
 | A vowel-initial syllable after a final consonant                                                             | `kanaung` ကနောင်                                 | `kan-aung` ကန်အောင်                                      |
 | A final consonant whose letter joins the next start into another consonant                                   | `kanga` ကင, `matha` မသ, `kanya` ကည, `ketha` ကေသ | `kan-ga` ကန်ဂ, `mat-ha` မတ်ဟ, `kan-ya` ကန်ယ, `ket-ha` ကက်ဟ |
 
-The old v1 cases (a bare consonant before a medial, an open vowel before a final consonant) are gone: `kaha` is ကဟ and `kha` is ခ, `Htaana` is ဌာန and `Htan` is ဌန်.
+The early-draft cases (a bare consonant before a medial, an open vowel before a final consonant) are gone: `kaha` is ကဟ and `kha` is ခ, `Htaana` is ဌာန and `Htan` is ဌန်.
 
 ## 8. Digits, punctuation, literal text, scope
 
@@ -172,12 +172,12 @@ The fuzzy IME (`suggest()`) is a superset of `decode()` and shows explicit MLR f
 
 The draft left some points open or contradicted itself. The codec settled them this way, and the test vectors follow:
 
-1. `o`, `ae` and `aw` keep their v1 spellings (the same exception as `e`).
+1. `o`, `ae` and `aw` keep their early-draft spellings (the same exception as `e`).
 2. `ka.`, `ki.` and `ku.` are invalid explicit spellings and IME aliases (§3, §9).
 3. A leading `u`, `i`, `e`, `o` and `aw` are အ plus the vowel, not independent vowels. The IME still offers the independent vowel as a second candidate (`u` suggests အု and ဦ).
-4. `\` and `+` still count as characters a literal run must wrap, as in v1, even though they are IME-only.
+4. `\` and `+` still count as characters a literal run must wrap, as in the early draft, even though they are IME-only.
 5. The decoder is non-backtracking, so `kaaung` is an error rather than ka + aung. The error is raised only after a vowel key that ends in `a` (`a`, `aa`); after `i`, `u`, `e` and `o` a vowel-initial syllable needs no separator (`kiaung` is ကိအောင်).
-6. The v1 IME aliases not mentioned here (`NY`, `HT`, `DH`, `hp`, `ay`, `ss`, …) carry over. `aa`, `ii`, `uu` and `ee` were high-tone aliases in v1; the first three now mean the plain tone and `ee` is dropped.
+6. The early-draft IME aliases not mentioned here (`NY`, `HT`, `DH`, `hp`, `ay`, `ss`, …) carry over. `aa`, `ii`, `uu` and `ee` were high-tone aliases in the early draft; the first three now mean the plain tone and `ee` is dropped.
 7. **အဝ is `awa`.** The draft vector `Awa` contradicted the rule that `A` is an IME alias and `Aw` is ဪ.
 8. **ဿ is `S` and takes no vowel.** The draft vector `wipaSanaa` made `S` a consonant that needs a vowel letter, but `S=ဿ` is a whole-word key in the same draft. `wipaSnaa` is ဝိပဿနာ.
 9. **A stray `.` or `:` is a decoder error**, not a pass-through. Literal runs holding them are wrapped in `{…}`, so MLR never has one outside a key.

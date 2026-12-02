@@ -40,10 +40,9 @@ mlr/
 │   ├── glossary.md             # Terms, short forms, standards and script terms
 │   └── my/                     # Burmese (မြန်မာ) translations of all four pages
 ├── spec/
-│   ├── SPEC.md                 # Human-readable standard (v2.0.0)
+│   ├── SPEC.md                 # Human-readable standard (v1.0.0)
 │   ├── mlr-spec.json           # Machine-readable lookup & normalization tables
 │   ├── test-vectors.json       # Language-agnostic conformance test vectors
-│   └── v1/                     # The superseded v1.0.0 standard, kept for reference
 ├── packages/
 │   └── ts/                     # @winmetta/mlr TypeScript codec & IME
 │       ├── src/

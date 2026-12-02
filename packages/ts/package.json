@@ -1,6 +1,6 @@
 {
   "name": "@winmetta/mlr",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "description": "Myanmar Lossless Romanization (MLR) — 100% bijective codec and fuzzy IME for Burmese and Pali Unicode",
   "type": "module",
   "main": "./dist/index.js",
