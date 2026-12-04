@@ -193,7 +193,7 @@ class Scanner {
 
   /**
    * ါ after a round consonant with no medial, ာ everywhere else (spec §3). Not checked after a
-   * stack: `အဓိပ္ပာယ်` is the standard spelling, though `encode` writes the tall form there.
+   * stack: the standard spelling depends on the word (`သဒ္ဒါ` is tall, `အဓိပ္ပာယ်` short).
    */
   private checkAa(base: string, hasMedial: boolean): void {
     const aa = this.text[this.pos - 1];

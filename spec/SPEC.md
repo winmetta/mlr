@@ -93,7 +93,7 @@ The keys are unchanged: `y` ျ, `r` ြ, `w` ွ, `yw` ျွ, `rw` ြွ afte
 - **No consonant means အ.** A syllable that starts with a vowel letter is အ plus that vowel when it is at the start of the input, after a space, or after the separator `-`: `a` အ, `aa` အာ, `aa:` အား, `aung` အောင်, `aung.` အောင့်, `aung:` အောင်း, `i` အိ, `ii` အီ, `u` အု, `uu` အူ, `e` အေ, `o` အို, `aw` အော်, `an` အန်.
 - **Independent vowels start with an uppercase letter:** `I.` ဣ, `I` ဤ, `U.` ဥ, `U` ဦ, `U:` ဦး, `E` ဧ, `Aw` ဪ, `Aw:` ဩ. `E.` stays the special word ၏. They are whole-word keys, matched before anything else, so `Awa` is ဪ followed by အ. The letters အ and ဝ are `awa`: `aw` followed by a vowel letter is a consonant start (§1), so it reads as a + wa.
 - `A` is an IME alias for အ.
-- **Special letters and words** are whole-word keys: `ywe.` ၍, `hnai.` ၌, `E.` ၏, `S` ဿ, `Yin:` ၎င်း (`၎` is only ever written as part of `၎င်း`, so it has no key of its own). `S` is a letter on its own with no vowel letter, so `wipaSnaa` is ဝိပဿနာ and ဿ cannot take a vowel sign.
+- **Special letters and words** are whole-word keys: `ywe.` ၍, `hnai.` ၌, `E.` ၏, `S` ဿ, `adhipxpaayf` အဓိပ္ပာယ်, `Yin:` ၎င်း (`၎` is only ever written as part of `၎င်း`, so it has no key of its own). `S` is a letter on its own with no vowel letter, so `wipaSnaa` is ဝိပဿနာ and ဿ cannot take a vowel sign. `adhipxpaayf` is a word key because the standard spelling အဓိပ္ပာယ် keeps the short ာ after the stack, where the tall-aa rule (§3) would write ါ. The tall form အဓိပ္ပါယ် is still valid Unicode and is written `adhipxpaa-yf`.
 
 ## 6. Escape keys and normalization
 
@@ -197,7 +197,7 @@ A syllable is read left to right with no backtracking, in canonical storage orde
 - **Vowel signs** come in the order ေ, ိ/ီ, ု/ူ, ဲ, ံ, ာ/ါ. Only these sequences occur: none, `ေ`, `ော`, `ိ`, `ီ`, `ု`, `ူ`, `ို`, `ဲ`, `ံ`, `ိံ`, `ုံ`, `ာ`. The asat may sit on `ော` itself (`ကော်`).
 - **A final** is a consonant, optionally a medial (`ချ်` in loanwords), a dot below and the asat, then an optional visarga (`ကန့်`, `ကန်း`). It is not a final when a stack mark follows: `င်္` before a consonant is a kinzi that starts the next syllable.
 - **Loanwords** put more than one final in a row (`အက်ပ်`) or a final after a tone (`ဘေ့စ်`, `ဆော့ဖ်ဝဲ`), and `ကျွန်ုပ်` has ု between two finals. All are accepted.
-- **Tall aa:** ါ after ခ ဂ င ဒ ပ ဝ when no medial is present, ာ everywhere else (§3). It is not checked after a stack: `အဓိပ္ပာယ်` is the standard spelling, although `encode` writes ါ there.
+- **Tall aa:** ါ after ခ ဂ င ဒ ပ ဝ when no medial is present, ာ everywhere else (§3). It is not checked after a stack, because the standard spelling depends on the word (`သဒ္ဒါ` is tall, `အဓိပ္ပာယ်` is short).
 - **Alone:** independent vowels, `ဿ`, `၌ ၍ ၏`, `၎င်း`, digits and punctuation.
 
 An issue has one of four codes: `unexpected` (a mark with nothing valid to attach to, repeated, or out of order; neighbouring ones are one issue), `vowel-combination`, `tall-aa` and `unsupported`.

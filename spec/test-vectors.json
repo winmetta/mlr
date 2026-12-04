@@ -1160,6 +1160,18 @@
       "description": "Regression, early draft wi.pSna"
     },
     {
+      "group": "words",
+      "mlr": "adhipxpaayf",
+      "unicode": "အဓိပ္ပာယ်",
+      "description": "Special word: the standard spelling keeps the short ာ after the stack, where the rule would write ါ"
+    },
+    {
+      "group": "words",
+      "mlr": "adhipxpaa-yf",
+      "unicode": "အဓိပ္ပါယ်",
+      "description": "The same letters with the tall ါ follow the rule; the separator stops the special word matching"
+    },
+    {
       "group": "punctuation-and-literals",
       "mlr": "kaa|kaa,",
       "unicode": "ကာ။ကာ၊",
@@ -1630,7 +1642,7 @@
       },
       {
         "unicode": "အဓိပ္ပာယ် ဓမ္မာ",
-        "description": "short ာ after a stack; encode writes the tall form there"
+        "description": "short ာ after a stack is accepted (အဓိပ္ပာယ်, ဓမ္မာ)"
       },
       {
         "unicode": "မင်္ဂလာပါ။",
