@@ -1,6 +1,6 @@
 # AGENTS.md: Win Metta MLR (`winmetta/mlr`)
 
-This repository defines **MLR (Myanmar Lossless Romanization)** — the human-readable standard, machine-readable JSON spec, language-agnostic conformance test vectors, and the `@winmetta/mlr` TypeScript codec and fuzzy IME.
+This repository defines **MLR (Myanmar Lossless Romanization)** — the human-readable standard, machine-readable JSON spec, language-agnostic conformance test vectors, and the `@winmetta/mlr` TypeScript codec, fuzzy IME and syllable-structure check.
 
 Read [../.github/AGENTS.md](../.github/AGENTS.md) for organization-wide rules and [spec/SPEC.md](spec/SPEC.md) for the MLR standard.
 
@@ -12,7 +12,7 @@ Read [../.github/AGENTS.md](../.github/AGENTS.md) for organization-wide rules an
 - `docs/publishing-plan.md`: Plan for publishing `@winmetta/mlr` to npm later and for the platform to use the published package instead of its vendored copy. Update it when the plan changes.
 - `spec/mlr-spec.json`: Single source of truth for consonants, medials, rhymes, round-trip separator rules, and tall-`ါ` / canonical Unicode normalization.
 - `spec/test-vectors.json`: Language-agnostic test cases shared across implementations.
-- `packages/ts/`: Reference TypeScript package (`@winmetta/mlr`).
+- `packages/ts/`: Reference TypeScript package (`@winmetta/mlr`): `encode`, `decode`, the fuzzy IME `suggest` and the syllable-structure check `validate` (`src/validate.ts`, rules in `spec/SPEC.md` §11, vectors in `spec/test-vectors.json` under `validate`).
 
 ## 2. Commands
 
