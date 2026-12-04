@@ -1,0 +1,38 @@
+# Publishing `@winmetta/mlr` to npm (plan)
+
+This is a maintainer plan, not a user guide. Nothing here is done yet: MLR is not released, and design changes still go into v1.0.0 (see `AGENTS.md`). Publishing is a public release and needs the maintainers' approval each time.
+
+## Goal
+
+Publish the TypeScript package in `packages/ts` to npm as `@winmetta/mlr`, then let the Win Metta platform use that published package instead of its vendored copy.
+
+## When
+
+After the first public release: the spec is settled, the Burmese guides have had a native-reader review, and the MLR Burmese Typing mini app has been used for a while. Until then the platform keeps its vendored copy (`winmetta-platform/packages/mlr`, kept in step by `npm run mlr:sync`).
+
+## What is already in place
+
+- `packages/ts/package.json` is not private, builds to `dist/` (JavaScript plus `.d.ts`), points `exports` at `dist`, limits `files` to `dist`, `README.md` and `LICENSE`, and has `repository` with `directory: "packages/ts"`. `prepack` copies the README and LICENSE and builds.
+- The version is `1.0.0`, the same as the spec.
+
+## Steps in this repository
+
+1. **Name and owner.** Confirm that the `winmetta` npm organization exists (or create it) and who owns it, owned through an organization group address. The details stay in the private operations repository, not here. Check that `@winmetta/mlr` is free. If the name is taken, choose another before anything else.
+2. **Package metadata.** Add `publishConfig.access: "public"` (a scoped package is private by default). Check `npm pack --dry-run` lists only `dist`, `README.md` and `LICENSE`, and that the package works when installed in an empty project.
+3. **Release workflow.** Add a GitHub Actions workflow that publishes on a tag such as `v1.0.0`, after the same checks as `ci.yml` (test, typecheck, build). Use npm **trusted publishing** (GitHub's OIDC token, so no npm token is stored) with provenance. The tag must match the version in `package.json`.
+4. **Versioning.** From the first release, follow `AGENTS.md`: minor and patch versions for changes that do not break existing MLR text, a new major version for breaking changes. The spec version and the package version stay in step.
+5. **Guides and logo.** The platform's Help dialog shows the four guides in `docs/` and `docs/my/` and the logo `docs/logo.svg`. The npm package does not ship them today. Decide before publishing: either add them to `files` (copied by `prepack`), or have the platform keep a small copy of them. Prefer shipping them in the package so there is one source.
+6. **Announce** only after the package is installable from npm and the README shows how to install it (`npm install @winmetta/mlr`).
+
+## Steps in the platform repository (after the first release)
+
+1. Add `"@winmetta/mlr": "^1.0.0"` to `apps/web/package.json` and remove the workspace package `packages/mlr`.
+2. Delete `scripts/sync-mlr.mjs`, the `mlr:sync` and `mlr:check` scripts, `packages/mlr/VENDORED.json`, `packages/mlr/tests/vendored.test.ts` and the lint and Prettier ignores for `packages/mlr`.
+3. Point the `mlrDocs` content collection and the logo import at the guides and logo in the installed package (or wherever step 5 above puts them).
+4. Run typecheck, unit tests, the build and the Playwright specs for the typing app. The app imports `decode`, `encode`, `spec` and `MlrError` from `@winmetta/mlr`, so no source change is expected. The platform's type-check is stricter than this repository's, so the published `.d.ts` files must pass it. Check this first.
+5. Update `winmetta-platform/docs/typing-practice.md` §2 and the Mini Apps section of `AGENTS.md`. Dependabot then proposes updates to the package monthly.
+
+## Not planned
+
+- Publishing the platform's other packages.
+- Moving the code out of this repository.
