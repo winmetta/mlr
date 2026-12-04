@@ -183,3 +183,21 @@ The draft left some points open or contradicted itself. The codec settled them t
 9. **A stray `.` or `:` is a decoder error**, not a pass-through. Literal runs holding them are wrapped in `{…}`, so MLR never has one outside a key.
 10. **The IME reads one syllable with every reading the fuzzy keys allow, and a longer input as explicit MLR with the stack aliases.** A consonant with no vowel letter has no suggestion (`k` suggests nothing). `dhamma` suggests ဓမ္မ first, then ဓမ်မ (`dham` + `ma`), which is also valid MLR.
 11. **The `bh` Pāḷi ranking** applies to the consonant after a stack key: `dxbhaa` suggests ဒ္ဘာ before ဒ္ဗာ.
+
+## 11. Syllable structure check (`validate`)
+
+`validate(unicode)` reads Myanmar Unicode and returns every syllable-structure problem, each with its index, length and a code, or nothing when the text is well formed. It is not a spell check: it has no word list, so a misspelling that is well formed (`မန်မာ`) passes. Text outside `U+1000`–`U+104F` and non-Myanmar text are not checked, except that Myanmar-block characters MLR does not cover (§8) are reported as `unsupported`.
+
+A syllable is read left to right with no backtracking, in canonical storage order (§6):
+
+```text
+[kinzi] C [ ္C ]… [ျ|ြ] [ွ] [ှ] [vowel signs] [tone] [final]… [tone]
+```
+
+- **Vowel signs** come in the order ေ, ိ/ီ, ု/ူ, ဲ, ံ, ာ/ါ. Only these sequences occur: none, `ေ`, `ော`, `ိ`, `ီ`, `ု`, `ူ`, `ို`, `ဲ`, `ံ`, `ိံ`, `ုံ`, `ာ`. The asat may sit on `ော` itself (`ကော်`).
+- **A final** is a consonant, optionally a medial (`ချ်` in loanwords), a dot below and the asat, then an optional visarga (`ကန့်`, `ကန်း`). It is not a final when a stack mark follows: `င်္` before a consonant is a kinzi that starts the next syllable.
+- **Loanwords** put more than one final in a row (`အက်ပ်`) or a final after a tone (`ဘေ့စ်`, `ဆော့ဖ်ဝဲ`), and `ကျွန်ုပ်` has ု between two finals. All are accepted.
+- **Tall aa:** ါ after ခ ဂ င ဒ ပ ဝ when no medial is present, ာ everywhere else (§3). It is not checked after a stack: `အဓိပ္ပာယ်` is the standard spelling, although `encode` writes ါ there.
+- **Alone:** independent vowels, `ဿ`, `၌ ၍ ၏`, `၎င်း`, digits and punctuation.
+
+An issue has one of four codes: `unexpected` (a mark with nothing valid to attach to, repeated, or out of order; neighbouring ones are one issue), `vowel-combination`, `tall-aa` and `unsupported`.

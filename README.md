@@ -31,7 +31,7 @@ Latin text and other literal text that MLR could misread is wrapped in `{…}`. 
 | [How MLR works](docs/how-it-works.md) ([မြန်မာ](docs/my/how-it-works.md)) | See how a syllable is spelled and why the spelling always decodes back to the same Burmese. |
 | [MLR compared with other systems](docs/compare.md) ([မြန်မာ](docs/my/compare.md)) | Compare MLR with MLCTS, ALA-LC, Burglish, Zawgyi, Win Innwa and Myanmar Unicode. |
 | [Glossary](docs/glossary.md) ([မြန်မာ](docs/my/glossary.md)) | Look up a term, an organization's short form (ISO, MLCTS, ALA-LC and so on), a standard (UTF-8, NFC) or a Burmese script term. |
-| [SPEC.md](spec/SPEC.md) | Read the full MLR standard. |
+| [SPEC.md](spec/SPEC.md) | Read the full MLR standard, including the syllable structure check (§11). |
 
 ## Repository Structure
 
@@ -53,6 +53,7 @@ mlr/
 │       ├── src/
 │       │   ├── codec.ts        # encode(unicode) & decode(mlr)
 │       │   ├── ime.ts          # suggest(fuzzyInput) -> { mlr, unicode }[]
+│       │   ├── validate.ts     # validate(unicode) -> ValidationIssue[] (syllable structure)
 │       │   ├── spec.ts         # Spec loader, MlrError & tall-aa normalization
 │       │   └── index.ts
 │       ├── scripts/
@@ -68,7 +69,7 @@ mlr/
 ## Quick Start (`@winmetta/mlr`)
 
 ```ts
-import { decode, encode, suggest } from "@winmetta/mlr";
+import { decode, encode, suggest, validate } from "@winmetta/mlr";
 
 // 1. Lossless round-trip codec
 encode("မင်္ဂလာပါ"); // "mangxgalaapaa"
@@ -107,6 +108,12 @@ suggest("kat");
 
 suggest("dhamma"); // ဓမ္မ first (the doubled consonant is a stack), then ဓမ်မ
 suggest("kar"); // ကာ (`ar` is an IME spelling of `aa`)
+
+// 6. Structure check: is each syllable well formed? (not a spell check)
+validate("မြန်မာ"); // []
+validate("က်က်"); // two issues, each { index, length, code: "unexpected", message } for an asat with no consonant
+validate("ဒာ"); // [{ index: 1, length: 1, code: "tall-aa", … }] (ဒါ is the spelling)
+validate("မန်မာ"); // [] (well formed, though it misspells မြန်မာ: there is no word list)
 ```
 
 ## Development
