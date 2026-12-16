@@ -1,6 +1,6 @@
 # Publishing `@winmetta/mlr` to npm (plan)
 
-This is a maintainer plan, not a user guide. Nothing here is done yet: MLR is not released, and design changes still go into v1.0.0 (see `AGENTS.md`). Publishing is a public release and needs the maintainers' approval each time.
+This is a maintainer plan, not a user guide. Publishing is a public release and needs the maintainers' approval each time. Status (2026-12-15): the package metadata, the guides in the package and the CI checks are in place; the first publish (`1.0.0`) is run by a maintainer from their own terminal, because npm asks for a browser confirmation. The tag-triggered release workflow (step 3) is not built yet.
 
 ## Goal
 
@@ -12,16 +12,16 @@ After the first public release: the spec is settled, the Burmese guides have had
 
 ## What is already in place
 
-- `packages/ts/package.json` is not private, builds to `dist/` (JavaScript plus `.d.ts`), points `exports` at `dist`, limits `files` to `dist`, `README.md` and `LICENSE`, and has `repository` with `directory: "packages/ts"`. `prepack` copies the README and LICENSE and builds.
+- `packages/ts/package.json` is not private, builds to `dist/` (JavaScript plus `.d.ts`), points `exports` at `dist`, limits `files` to `dist`, `docs`, `README.md` and `LICENSE`, has `publishConfig.access: "public"`, and has `repository` with `directory: "packages/ts"`. `prepack` copies the README, LICENSE, guides and logo and builds.
 - The version is `1.0.0`, the same as the spec.
 
 ## Steps in this repository
 
 1. **Name and owner.** Confirm that the `winmetta` npm organization exists (or create it) and who owns it, owned through an organization group address. The details stay in the private operations repository, not here. Check that `@winmetta/mlr` is free. If the name is taken, choose another before anything else.
-2. **Package metadata.** Add `publishConfig.access: "public"` (a scoped package is private by default). Check `npm pack --dry-run` lists only `dist`, `README.md` and `LICENSE`, and that the package works when installed in an empty project.
+2. **Package metadata.** Done: `publishConfig.access: "public"` (a scoped package is private by default). Check `npm pack --dry-run` lists only `dist`, `docs`, `README.md` and `LICENSE`, and that the package works when installed in an empty project.
 3. **Release workflow.** Add a GitHub Actions workflow that publishes on a tag such as `v1.0.0`, after the same checks as `ci.yml` (test, typecheck, build). Use npm **trusted publishing** (GitHub's OIDC token, so no npm token is stored) with provenance. The tag must match the version in `package.json`.
 4. **Versioning.** From the first release, follow `AGENTS.md`: minor and patch versions for changes that do not break existing MLR text, a new major version for breaking changes. The spec version and the package version stay in step.
-5. **Guides and logo.** The platform's Help dialog shows the four guides in `docs/` and `docs/my/` and the logo `docs/logo.svg`. The npm package does not ship them today. Decide before publishing: either add them to `files` (copied by `prepack`), or have the platform keep a small copy of them. Prefer shipping them in the package so there is one source.
+5. **Guides and logo.** Done: the platform's Help dialog shows the four guides in `docs/` and `docs/my/` and the logo `docs/logo.svg`, so the package ships them under `docs/` (copied by `prepack`) and the platform reads them from the installed package.
 6. **Announce** only after the package is installable from npm and the README shows how to install it (`npm install @winmetta/mlr`).
 
 ## Steps in the platform repository (after the first release)

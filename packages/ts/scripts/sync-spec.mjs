@@ -1,7 +1,7 @@
 // Copies the shared spec into the package so it ships with `dist/`.
 // `spec/mlr-spec.json` stays the single source of truth; the copy is gitignored.
-// With `--docs`, also copies README.md and LICENSE for `npm pack` / `npm publish`.
-import { copyFileSync } from "node:fs";
+// With `--docs`, also copies README.md, LICENSE and the guides in docs/ (English, Burmese and the logo) for `npm pack` / `npm publish`.
+import { copyFileSync, cpSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,4 +14,13 @@ if (process.argv.includes("--docs")) {
   for (const name of ["README.md", "LICENSE"]) {
     copyFileSync(join(repoDir, name), join(pkgDir, name));
   }
+  // The guides and the logo ship in the package, so the Win Metta platform reads them from node_modules.
+  const docs = join(pkgDir, "docs");
+  rmSync(docs, { recursive: true, force: true });
+  mkdirSync(docs, { recursive: true });
+  cpSync(join(repoDir, "docs", "my"), join(docs, "my"), { recursive: true });
+  for (const name of ["text-basics", "how-it-works", "compare", "glossary"]) {
+    copyFileSync(join(repoDir, "docs", `${name}.md`), join(docs, `${name}.md`));
+  }
+  copyFileSync(join(repoDir, "docs", "logo.svg"), join(docs, "logo.svg"));
 }

@@ -1,0 +1,30 @@
+# Git hooks, run by lefthook (https://lefthook.dev). Install once per clone: lefthook install
+# They use tools pinned in mise.toml (run `mise install`). CI (job `checks`) runs these same hooks
+# on every file, plus a gitleaks scan of the history, the tests and the build, on every pull request.
+
+pre-commit:
+  parallel: true
+  commands:
+    markdownlint:
+      glob: "*.md"
+      run: markdownlint-cli2 {staged_files}
+    prettier:
+      glob: "*.md"
+      run: prettier --check {staged_files}
+    actionlint:
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: actionlint {staged_files}
+    typecheck:
+      glob: "packages/ts/{src,tests}/*.ts"
+      run: npm --prefix packages/ts run typecheck
+    gitleaks:
+      run: gitleaks git --staged --redact
+
+commit-msg:
+  skip:
+    - merge
+    - rebase
+  commands:
+    conventional-commits:
+      # The shared script lives in the winmetta/.github clone next to this repo in the workspace.
+      run: ../.github/scripts/conventional-commit.sh {1}
