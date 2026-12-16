@@ -3,7 +3,7 @@
 <!-- markdownlint-disable MD060 -->
 <!-- Prettier and markdownlint count Burmese combining marks differently, so table pipes cannot satisfy both. -->
 
-**Status:** v1.0.0, not yet released. The design was decided in conversation on 2026-11-30 and is implemented by the TypeScript codec in `packages/ts`. It replaces an early draft of v1.0.0 that nobody used; that draft is only in the git history. Until the first public release, design changes stay part of v1.0.0. The machine-readable tables are in [mlr-spec.json](mlr-spec.json) and the conformance cases in [test-vectors.json](test-vectors.json). Implementing the draft turned up a few places where it disagreed with itself; §10 lists how each was settled.
+**Status:** v1.0.0, released: the TypeScript package `@winmetta/mlr` 1.0.0 was published to npm on 2026-12-16. The design was decided in conversation on 2026-11-30 and is implemented by the TypeScript codec in `packages/ts`. It replaces an early draft of v1.0.0 that nobody used; that draft is only in the git history. Design changes after the release follow the versioning rules in `AGENTS.md`. The machine-readable tables are in [mlr-spec.json](mlr-spec.json) and the conformance cases in [test-vectors.json](test-vectors.json). Implementing the draft turned up a few places where it disagreed with itself; §10 lists how each was settled.
 
 **Scope:** Burmese and Pāḷi in Myanmar Unicode (`U+1000`–`U+104F`), pure ASCII output, and a fuzzy IME layer. Other Myanmar-block characters (`U+1050`–`U+109F` and the Shan/Mon letters `ဢ`, `ဨ`, `ဳ`, `ဴ`, `ဵ`) are out of scope (§8).
 
