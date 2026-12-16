@@ -1,10 +1,12 @@
 name: Release
 
-# Publishes @winmetta/mlr to npm when a version tag such as v1.0.1 is pushed. It uses npm trusted
+# Stages @winmetta/mlr for npm when a version tag such as v1.0.1 is pushed. It uses npm trusted
 # publishing: npm accepts GitHub's short-lived OIDC token, so no npm token is stored in this repository,
-# and the package gets a provenance statement. One-time setup on npmjs.com (package settings, "Trusted
-# Publisher"): repository winmetta/mlr, workflow filename release.yml, no environment. See
-# docs/publishing-plan.md. Pushing a tag is a public release and needs a maintainer's approval.
+# and the package gets a provenance statement. The workflow only STAGES the release (`npm stage publish`):
+# a maintainer must approve it with 2FA (npmjs.com, package, Staged Packages, or `npm stage approve <id>`)
+# before it is installable. One-time setup on npmjs.com (package settings, "Trusted Publisher"): repository
+# winmetta/mlr, workflow filename release.yml, no environment, and leave "Allow npm publish" unticked.
+# See docs/publishing-plan.md.
 on:
   push:
     tags: ["v*"]
@@ -17,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  stage:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -55,6 +57,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run typecheck
-      # npm 11.5.1 or newer is needed for trusted publishing; Node 26 ships a newer npm.
-      - name: Publish to npm
-        run: npm publish --access public --provenance
+      # npm 11.15.0 or newer is needed for `npm stage`; Node 26 ships a newer npm.
+      - name: Stage the release on npm (a maintainer approves it afterwards)
+        run: npm stage publish --access public --provenance
