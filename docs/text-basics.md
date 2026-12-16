@@ -31,12 +31,12 @@ upon in the 1960s for English. It has only **128 entries**:
 - a few invisible controls, such as "new line".
 
 | Character | ASCII number |
-| --- | --- |
-| `A` | 65 |
-| `B` | 66 |
-| `a` | 97 |
-| `0` | 48 |
-| space | 32 |
+| --------- | ------------ |
+| `A`       | 65           |
+| `B`       | 66           |
+| `a`       | 97           |
+| `0`       | 48           |
+| space     | 32           |
 
 So "Hi" is stored as the numbers 72 and 105.
 
@@ -77,13 +77,13 @@ Code points are written as `U+` followed by a number in a counting system
 called hexadecimal (digits `0`–`9` then `A`–`F`). You do not need to calculate
 anything; just read `U+1000` as "Unicode number 1000".
 
-| Character | Name | Code point |
-| --- | --- | --- |
-| `A` | Latin capital A | `U+0041` |
-| `é` | Latin e with acute | `U+00E9` |
-| `က` | Myanmar letter KA | `U+1000` |
-| `မ` | Myanmar letter MA | `U+1019` |
-| `၁` | Myanmar digit ONE | `U+1041` |
+| Character | Name               | Code point |
+| --------- | ------------------ | ---------- |
+| `A`       | Latin capital A    | `U+0041`   |
+| `é`       | Latin e with acute | `U+00E9`   |
+| `က`       | Myanmar letter KA  | `U+1000`   |
+| `မ`       | Myanmar letter MA  | `U+1019`   |
+| `၁`       | Myanmar digit ONE  | `U+1041`   |
 
 Two helpful facts:
 
@@ -109,13 +109,13 @@ The most common recipe is **UTF-8**. It is clever and economical:
 - Accented letters like `é` take **2 bytes**.
 - Burmese letters like `က` take **3 bytes**.
 
-| Text | Code points | Bytes in UTF-8 |
-| --- | --- | --- |
-| `A` | `U+0041` | 1 |
-| `é` | `U+00E9` | 2 |
-| `က` | `U+1000` | 3 |
-| `ဓမ္မ` | `U+1013 U+1019 U+1039 U+1019` | 12 |
-| `dhamxma` | (plain ASCII) | 7 |
+| Text      | Code points                   | Bytes in UTF-8 |
+| --------- | ----------------------------- | -------------- |
+| `A`       | `U+0041`                      | 1              |
+| `é`       | `U+00E9`                      | 2              |
+| `က`       | `U+1000`                      | 3              |
+| `ဓမ္မ`     | `U+1013 U+1019 U+1039 U+1019` | 12             |
+| `dhamxma` | (plain ASCII)                 | 7              |
 
 Think of it as **packing a suitcase**: small, common things take little space,
 rarer things take more. Both sides must know the packing method, otherwise the

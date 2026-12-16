@@ -11,11 +11,11 @@ the [Glossary](glossary.md).
 
 Every Burmese letter has its own MLR spelling, and no two letters share one.
 
-| Burmese | MLR | Burmese | MLR |
-| --- | --- | --- | --- |
-| `က` | `ka` | `ခ` | `kha` |
-| `တ` | `ta` | `ဋ` | `Ta` |
-| `န` | `na` | `ဏ` | `Na` |
+| Burmese | MLR  | Burmese | MLR   |
+| ------- | ---- | ------- | ----- |
+| `က`     | `ka` | `ခ`     | `kha` |
+| `တ`     | `ta` | `ဋ`     | `Ta`  |
+| `န`     | `na` | `ဏ`     | `Na`  |
 
 Letters that sound alike but are written differently stay different. The
 Pāḷi letters that are pronounced with the tongue curled back use a capital
@@ -31,12 +31,12 @@ An MLR syllable is built from up to four parts, always in the same order:
 initial + medial + rhyme + tone
 ```
 
-| MLR | Initial | Medial | Rhyme | Tone | Burmese |
-| --- | --- | --- | --- | --- | --- |
-| `ka` | `k` | | `a` | | `က` |
-| `kaa:` | `k` | | `aa` | high `:` | `ကား` |
-| `kyaung:` | `k` | `y` | `aung` | high `:` | `ကျောင်း` |
-| `shwe` | `sh` | `w` | `e` | | `ရွှေ` |
+| MLR       | Initial | Medial | Rhyme  | Tone     | Burmese  |
+| --------- | ------- | ------ | ------ | -------- | -------- |
+| `ka`      | `k`     |        | `a`    |          | `က`      |
+| `kaa:`    | `k`     |        | `aa`   | high `:` | `ကား`    |
+| `kyaung:` | `k`     | `y`    | `aung` | high `:` | `ကျောင်း` |
+| `shwe`    | `sh`    | `w`    | `e`    |          | `ရွှေ`     |
 
 A long vowel is written twice (`kaa`), a creaky tone adds a dot (`ke.`) and a
 high tone adds a colon (`kaa:`). Only the keys on a plain keyboard are used.
@@ -45,12 +45,12 @@ high tone adds a colon (`kaa:`). Only the keys on a plain keyboard are used.
 
 Some marks have their own key:
 
-| Key | What it writes | Example |
-| --- | --- | --- |
-| `f` | the asat `်`, which silences a letter's vowel | `kf` = `က်` |
-| `x` | the virama `္`, which stacks the next letter underneath | `dhamxma` = `ဓမ္မ` |
+| Key   | What it writes                                         | Example                     |
+| ----- | ------------------------------------------------------ | --------------------------- |
+| `f`   | the asat `်`, which silences a letter's vowel           | `kf` = `က်`                  |
+| `x`   | the virama `္`, which stacks the next letter underneath | `dhamxma` = `ဓမ္မ`           |
 | `ngx` | the kinzi, a stacked `င` written above the next letter | `mangxgalaapaa` = `မင်္ဂလာပါ` |
-| `M` | the anusvara `ံ` | `kaM` = `ကံ` |
+| `M`   | the anusvara `ံ`                                        | `kaM` = `ကံ`                 |
 
 ## 4. Why it works in both directions
 

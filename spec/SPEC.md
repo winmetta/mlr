@@ -62,7 +62,7 @@ The vowel carrier အ has no key of its own (§5).
 
 Tone marks: `.` creaky, `:` high, nothing for low or plain. For the open vowels `a`, `i`, `u` the vowel letter itself carries the tone.
 
-**Open vowels**
+Open vowels:
 
 | Rhyme | Creaky     | Plain (low) | High       |
 | ----- | ---------- | ----------- | ---------- |

@@ -9,29 +9,29 @@
 Every canonical Burmese or Pāḷi string, including mixed text with Latin letters, digits and punctuation, satisfies:
 
 ```ts
-decode(encode(unicode)) === unicode
+decode(encode(unicode)) === unicode;
 ```
 
 Latin text and other literal text that MLR could misread is wrapped in `{…}`. `encode` is strict by default and throws an `MlrError` for characters MLR cannot represent (Shan, Mon, Karen and other extensions) rather than passing them through. See [spec/SPEC.md](spec/SPEC.md) §5–§6.
 
 ## Why MLR?
 
-| System | Pure ASCII? | Lossless Round-Trip? | Main Difference |
-| --- | --- | --- | --- |
-| **MLCTS** | Yes | No (mostly) | Collapses retroflexes (`ဋ`/`တ` → `t`, `ဏ`/`န` → `n`) and `-မ်`/`-ံ` → `-am`. |
-| **ALA-LC** | No | Nearly | Requires Unicode diacritics (`ṭ`, `ṇ`, `ā`). |
-| **Burglish / Google Input** | Yes | No (one-way) | Discards Romanized form after picking Unicode. |
-| **MLR** | **Yes** | **Yes (100%)** | Deterministic 1-to-1 codec + fuzzy-to-explicit IME layer. |
+| System                      | Pure ASCII? | Lossless Round-Trip? | Main Difference                                                            |
+| --------------------------- | ----------- | -------------------- | -------------------------------------------------------------------------- |
+| **MLCTS**                   | Yes         | No (mostly)          | Collapses retroflexes (`ဋ`/`တ` → `t`, `ဏ`/`န` → `n`) and `-မ်`/`-ံ` → `-am`. |
+| **ALA-LC**                  | No          | Nearly               | Requires Unicode diacritics (`ṭ`, `ṇ`, `ā`).                               |
+| **Burglish / Google Input** | Yes         | No (one-way)         | Discards Romanized form after picking Unicode.                             |
+| **MLR**                     | **Yes**     | **Yes (100%)**       | Deterministic 1-to-1 codec + fuzzy-to-explicit IME layer.                  |
 
 ## Documentation
 
-| Document | Read it to |
-| --- | --- |
-| [Text basics](docs/text-basics.md) ([မြန်မာ](docs/my/text-basics.md)) | Understand ASCII, Unicode, encoding and keyboard input in plain words, with examples. No technical background needed. |
-| [How MLR works](docs/how-it-works.md) ([မြန်မာ](docs/my/how-it-works.md)) | See how a syllable is spelled and why the spelling always decodes back to the same Burmese. |
-| [MLR compared with other systems](docs/compare.md) ([မြန်မာ](docs/my/compare.md)) | Compare MLR with MLCTS, ALA-LC, Burglish, Zawgyi, Win Innwa and Myanmar Unicode. |
-| [Glossary](docs/glossary.md) ([မြန်မာ](docs/my/glossary.md)) | Look up a term, an organization's short form (ISO, MLCTS, ALA-LC and so on), a standard (UTF-8, NFC) or a Burmese script term. |
-| [SPEC.md](spec/SPEC.md) | Read the full MLR standard, including the syllable structure check (§11). |
+| Document                                                                         | Read it to                                                                                                                     |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [Text basics](docs/text-basics.md) ([မြန်မာ](docs/my/text-basics.md))             | Understand ASCII, Unicode, encoding and keyboard input in plain words, with examples. No technical background needed.          |
+| [How MLR works](docs/how-it-works.md) ([မြန်မာ](docs/my/how-it-works.md))         | See how a syllable is spelled and why the spelling always decodes back to the same Burmese.                                    |
+| [MLR compared with other systems](docs/compare.md) ([မြန်မာ](docs/my/compare.md)) | Compare MLR with MLCTS, ALA-LC, Burglish, Zawgyi, Win Innwa and Myanmar Unicode.                                               |
+| [Glossary](docs/glossary.md) ([မြန်မာ](docs/my/glossary.md))                      | Look up a term, an organization's short form (ISO, MLCTS, ALA-LC and so on), a standard (UTF-8, NFC) or a Burmese script term. |
+| [SPEC.md](spec/SPEC.md)                                                          | Read the full MLR standard, including the syllable structure check (§11).                                                      |
 
 ## Repository Structure
 
@@ -115,6 +115,14 @@ validate("က်က်"); // two issues, each { index, length, code: "unexpected
 validate("ဒာ"); // [{ index: 1, length: 1, code: "tall-aa", … }] (ဒါ is the spelling)
 validate("မန်မာ"); // [] (well formed, though it misspells မြန်မာ: there is no word list)
 ```
+
+## Install
+
+```bash
+npm install @winmetta/mlr
+```
+
+The package is ESM and ships its own type declarations. The guides in `docs/` (English and Burmese) and the logo are included in the package.
 
 ## Development
 
