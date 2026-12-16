@@ -122,7 +122,12 @@ validate("မန်မာ"); // [] (well formed, though it misspells မြန�
 npm install @winmetta/mlr
 ```
 
-The package is ESM and ships its own type declarations. The guides in `docs/` (English and Burmese) and the logo are included in the package.
+The package is ESM and ships its own type declarations. The guides (English and Burmese), the logo and the conformance test vectors are included in the package and can be imported by path:
+
+```ts
+import vectors from "@winmetta/mlr/test-vectors.json" with { type: "json" };
+// Files under docs/ are exported too, for example "@winmetta/mlr/docs/logo.svg" and "@winmetta/mlr/docs/my/glossary.md".
+```
 
 ## Development
 

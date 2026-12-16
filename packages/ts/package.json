@@ -1,6 +1,6 @@
 {
   "name": "@winmetta/mlr",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Myanmar Lossless Romanization (MLR) — 100% bijective codec and fuzzy IME for Burmese and Pali Unicode",
   "type": "module",
   "main": "./dist/index.js",
@@ -9,13 +9,17 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./docs/*": "./docs/*",
+    "./test-vectors.json": "./spec/test-vectors.json",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "docs",
+    "spec",
     "README.md",
-    "LICENSE",
-    "docs"
+    "LICENSE"
   ],
   "scripts": {
     "sync-spec": "node scripts/sync-spec.mjs",
@@ -26,7 +30,8 @@
     "pretest": "npm run sync-spec",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prepack": "node scripts/sync-spec.mjs --docs && npm run build"
+    "prepack": "node scripts/sync-spec.mjs --docs && npm run build",
+    "check-pack": "node scripts/check-pack.mjs"
   },
   "keywords": [
     "myanmar",
