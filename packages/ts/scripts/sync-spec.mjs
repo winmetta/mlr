@@ -1,6 +1,6 @@
 // Copies the shared spec into the package so it ships with `dist/`.
 // `spec/mlr-spec.json` stays the single source of truth; the copy is gitignored.
-// With `--docs`, also copies README.md, LICENSE and the guides in docs/ (English, Burmese and the logo) for `npm pack` / `npm publish`.
+// With `--docs`, also copies README.md, LICENSE, the guides in docs/ (English, Burmese and the logo) and spec/test-vectors.json for `npm pack` / `npm publish`.
 import { copyFileSync, cpSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,4 +23,7 @@ if (process.argv.includes("--docs")) {
     copyFileSync(join(repoDir, "docs", `${name}.md`), join(docs, `${name}.md`));
   }
   copyFileSync(join(repoDir, "docs", "logo.svg"), join(docs, "logo.svg"));
+  // The language-agnostic conformance vectors ship too, so other projects can test against them.
+  mkdirSync(join(pkgDir, "spec"), { recursive: true });
+  copyFileSync(join(repoDir, "spec", "test-vectors.json"), join(pkgDir, "spec", "test-vectors.json"));
 }

@@ -44,3 +44,6 @@ jobs:
         working-directory: packages/ts
       - run: npm run build
         working-directory: packages/ts
+      # Every file the package exports must be in the tarball (guides, logo, test vectors).
+      - run: npm run check-pack
+        working-directory: packages/ts
