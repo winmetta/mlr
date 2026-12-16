@@ -13,7 +13,7 @@ After the first public release: the spec is settled, the Burmese guides have had
 ## What is already in place
 
 - `packages/ts/package.json` is not private, builds to `dist/` (JavaScript plus `.d.ts`), points `exports` at `dist`, limits `files` to `dist`, `docs`, `README.md` and `LICENSE`, has `publishConfig.access: "public"`, and has `repository` with `directory: "packages/ts"`. `prepack` copies the README, LICENSE, guides and logo and builds.
-- The version is `1.0.0`, the same as the spec.
+- The first release was `1.0.0` (2026-12-16), the same as the spec. A package-only release such as `1.0.1` raises only the package version.
 
 ## Steps in this repository
 
