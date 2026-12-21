@@ -337,6 +337,13 @@ describe("MLR Spec Conformance", () => {
       for (const word of ["သင်္ဃာ", "သင်္ကာ"]) expectForm(word, false);
     });
 
+    it("every lexical exception has a whole-word key that round-trips", () => {
+      for (const word of spec.normalization.lexicalShortAa) {
+        expect(decode(encode(word)), word).toBe(word);
+        expect(Object.values(spec.rhymes.specialWords).some((list) => list[0] === word), word).toBe(true);
+      }
+    });
+
     it("အဓိပ္ပာယ် is a Burmese lexical exception: the short ာ stays after the tall stack ပ္ပ", () => {
       expect(encode("အဓိပ္ပာယ်")).toBe("adhipxpaayf");
       expect(decode("adhipxpaayf")).toBe("အဓိပ္ပာယ်");
@@ -369,6 +376,12 @@ describe("MLR Spec Conformance", () => {
     });
 
     it("ဆုတ်ခွာ keeps the short ာ after ခွ (a lexical exception to the tall pair)", () => {
+      expect(encode("ဆုတ်ခွာ")).toBe("hsokkhwaa");
+      expect(decode("hsokkhwaa")).toBe("ဆုတ်ခွာ");
+      expect(decode(encode("ဆုတ်ခွာသည်"))).toBe("ဆုတ်ခွာသည်");
+      // The tall spelling follows the rule and is written with the separator.
+      expect(encode("ဆုတ်ခွါ")).toBe("hsok-khwaa");
+      expect(decode("hsok-khwaa")).toBe("ဆုတ်ခွါ");
       expect(validate("ဆုတ်ခွာ")).toEqual([]);
       expect(validate("ဆုတ်ခွာသည်")).toEqual([]);
       expect(validate("ဆုတ်ခွါ")).toEqual([]);

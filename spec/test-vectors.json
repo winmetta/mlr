@@ -1191,6 +1191,18 @@
     },
     {
       "group": "words",
+      "mlr": "hsokkhwaa",
+      "unicode": "ဆုတ်ခွာ",
+      "description": "Special word: ဆုတ်ခွာ keeps the short ာ after the pair ခွ, which takes the tall one"
+    },
+    {
+      "group": "words",
+      "mlr": "hsok-khwaa",
+      "unicode": "ဆုတ်ခွါ",
+      "description": "The same letters with the tall ါ follow the rule; the separator stops the special word matching"
+    },
+    {
+      "group": "words",
       "mlr": "adhipxpaa-yf",
       "unicode": "အဓိပ္ပါယ်",
       "description": "The same letters with the tall ါ follow the rule; the separator stops the special word matching"
