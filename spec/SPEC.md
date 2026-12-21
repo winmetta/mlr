@@ -82,7 +82,7 @@ Open vowels:
 
 **IME alias:** `ar` for `aa` (`kar` is ကာ).
 
-**Tall `ါ`** (U+102B): `ာ` (U+102C) becomes `ါ`, also inside `ော`, `ောင်` and `ောက်`, after ခ ဂ င ဒ ပ ဝ when no medial is present (what the codec does for plain consonants; the decided rule below is wider). So `aa` is ါ there (`khaa` ခါ, `paa` ပါ, `waa` ဝါ), and ာ otherwise (`kaa` ကာ, `kyaa` ကျာ).
+**Tall `ါ`** (U+102B): `ာ` (U+102C) becomes `ါ`, also inside `ော`, `ောင်` and `ောက်`, after ခ ဂ င ဒ ပ ဝ when no medial is present (the plain-consonant rule; stacks and the pairs ဒွ ခွ ဝှ follow the rule below). So `aa` is ါ there (`khaa` ခါ, `paa` ပါ, `waa` ဝါ), and ာ otherwise (`kaa` ကာ, `kyaa` ကျာ).
 
 - **Rule (decided by Win Metta on 2026-12-20 and 2026-12-21).** The aa sign takes the form that suits the letter it sits next to. The tall form (ါ, and ေါ with ေ) is used when that letter is one of `ခ ဂ င ဒ ပ ဝ`; every other letter takes the short ာ (ော with ေ). Which letter that is:
   - **Plain consonant:** the consonant itself: `ခါ ဂါ ငါ ဒါ ပါ ဝါ`, `ခေါ် ဒေါ် ပေါင်း`; `တာ ကာ အာ မာ`, `ဓာတ်`.
@@ -95,7 +95,7 @@ Open vowels:
 - **Provisional.** Plain `င` (`ငါ`) is decided tall but has no print occurrences, because it occurs in no root-text volume. `မ္ဓ ယ္ဓ ရ္ဓ` also never occur in print; the rule makes them short (top `မ ယ ရ`). `ဂ္ဃ` follows the rule with no anchored print sample. Rare stacks such as `ဇ္ဂ က္ဂ လ္ဂ` become short under the rule but have no print evidence.
 - **Not tested.** `ဈ`, `ဇ္ဈ`, `ဏ္ဏ`, `ဋ္ဋ`, `ဍ္ဍ` and `င်္ချ`: the readings are unanchored and short, consistent with the rule, but nobody has looked. The rule says nothing yet about a stack followed by a medial.
 - **Lexical exceptions.** Burmese spelling can have words that keep a form against the rule above. The decided one is `အဓိပ္ပာယ်` (key `adhipxpaayf`), kept as a Burmese lexical exception although `ပ္ပ` is tall: the Win Metta dictionary data writes the word both ways (`အဓိပ္ပါယ်ကို` and `အဓိပ္ပာယ်ကို`), and no Myanmar Language Commission source was checked. In Pāḷi text the rule still applies (`အဓိပ္ပါယော`, `သပ္ပါယ`; 275 aligned print examples), and the tall `အဓိပ္ပါယ်` is valid and written `adhipxpaa-yf`. The other known candidate is `ခွ`, where Pāḷi print is tall but modern Burmese prose is mostly short; that is not decided here.
-- **Implementation status.** The codec does not implement the whole rule yet. Today it (1) decides a stack by its **bottom** consonant (tall if one of `ခ ဂ င ဒ ပ ဝ`), except that it writes the short ာ after `က္ခ` (`thikxkhaa` is `သိက္ခာ`, and `encode` refuses `သိက္ခါ`); (2) treats every medial as blocking the tall form, so `ဒွ ခွ ဝှ` still take the short ာ; and (3) so gets many stacks the other way round: `ဒ္ဓ ပ္ဖ ဂ္ဃ` come out short, and `မ္ပ န္ဒ` and the other stacks with a bottom in the six come out tall. The kinzi is already decided by the consonant under it. The shared vector `ဒွါ` in `spec/test-vectors.json` still expects an issue, for the same reason. `validate` accepts either form after any stack except `က္ခ`.
+- **Implementation.** `decode`, `encode`, the IME and `validate` all follow this rule. `mlr-spec.json` holds the data (`tallAaConsonants`, `tallAaMedialPairs` and `lexicalShortAa`); the top consonant of a stack is read from the text before the syllable. A stack followed by a medial is not covered by the rule yet and gives the short form. `encode` refuses the spelling the rule does not give (`သိက္ခါ`, `သမ္ပါ`, `သဒ္ဓာ`), and `validate` reports it as `tall-aa`.
 
 ## 4. Medials and ha-hto
 
@@ -210,7 +210,7 @@ A syllable is read left to right with no backtracking, in canonical storage orde
 - **Vowel signs** come in the order ေ, ိ/ီ, ု/ူ, ဲ, ံ, ာ/ါ. Only these sequences occur: none, `ေ`, `ော`, `ိ`, `ီ`, `ု`, `ူ`, `ို`, `ဲ`, `ံ`, `ိံ`, `ုံ`, `ာ`. The asat may sit on `ော` itself (`ကော်`).
 - **A final** is a consonant, optionally a medial (`ချ်` in loanwords), a dot below and the asat, then an optional visarga (`ကန့်`, `ကန်း`). It is not a final when a stack mark follows: `င်္` before a consonant is a kinzi that starts the next syllable.
 - **Loanwords** put more than one final in a row (`အက်ပ်`) or a final after a tone (`ဘေ့စ်`, `ဆော့ဖ်ဝဲ`), and `ကျွန်ုပ်` has ု between two finals. All are accepted.
-- **Tall aa:** the check follows the plain rule (ါ after ခ ဂ င ဒ ပ ဝ when no medial is present, ာ everywhere else) and requires the short ာ after the stack `က္ခ`. It does not check other stacks yet, and it does not know the decided top-letter rule for stacks or the exceptions `ဒွ ခွ ဝှ` (tall) in §3, which are not implemented.
+- **Tall aa:** ါ or ာ by the rule in §3: the letter the sign sits next to decides (the consonant, the top consonant of a stack, the consonant under a kinzi); any medial gives ာ except ဒွ ခွ ဝှ, which take ါ. The Burmese word `အဓိပ္ပာယ်` is accepted as written (§3, lexical exceptions).
 - **Alone:** independent vowels, `ဿ`, `၌ ၍ ၏`, `၎င်း`, digits and punctuation.
 
 An issue has one of four codes: `unexpected` (a mark with nothing valid to attach to, repeated, or out of order; neighbouring ones are one issue), `vowel-combination`, `tall-aa` and `unsupported`.

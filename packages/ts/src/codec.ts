@@ -14,6 +14,8 @@ import {
   isMyanmarBlock,
   needsLiteralEscape,
   normalizeTallAaToShort,
+  restyleAfterStack,
+  stackTopBefore,
   rhymeKeyFor,
   spec,
   type Tone,
@@ -210,21 +212,13 @@ function matchRhymeAt(str: string, pos: number): RhymeDecodeEntry | null {
   return null;
 }
 
-/**
- * `ခ` after the stack `က္` takes the short ာ (`သိက္ခာ`), not the tall ါ of the plain rule. This is the
- * one stack decided so far (spec §3); every other stack keeps the plain rule for now.
- */
-function afterKaStack(out: string, syllable: string): boolean {
-  return syllable.startsWith("ခ") && out.endsWith(`\u1000${VIRAMA}`);
-}
-
 function decodeConsonantOnsetAt(mlr: string, pos: number): DecodeStep | null {
   const preOnset = matchPrefix(mlr, pos, PRE_ONSET_KEYS);
   const expCons = matchPrefix(mlr, pos, EXPLICIT_CONSONANT_KEYS);
 
   if (preOnset && (!expCons || preOnset.length >= expCons.length)) {
     const onsetUnicode = PRE_ONSET_TO_UNICODE.get(preOnset)!;
-    return finishSyllableDecode(mlr, pos, onsetUnicode, onsetUnicode[0], onsetUnicode.length > 1, pos + preOnset.length);
+    return finishSyllableDecode(mlr, pos, onsetUnicode, onsetUnicode[0], pos + preOnset.length);
   }
   if (!expCons) return null;
 
@@ -241,19 +235,17 @@ function decodeConsonantOnsetAt(mlr: string, pos: number): DecodeStep | null {
   }
 
   let onsetUnicode = base;
-  let hasMedial = false;
   let rhymePos = nextPos;
   const postMedial = matchPrefix(mlr, nextPos, POST_MEDIAL_KEYS);
   if (postMedial) {
     const directRhyme = matchRhymeAt(mlr, nextPos);
     if (!(postMedial === "w" && directRhyme?.key.startsWith("w"))) {
       onsetUnicode += POST_MEDIAL_TO_UNICODE.get(postMedial)!;
-      hasMedial = true;
       rhymePos += postMedial.length;
     }
   }
 
-  return finishSyllableDecode(mlr, pos, onsetUnicode, base, hasMedial, rhymePos);
+  return finishSyllableDecode(mlr, pos, onsetUnicode, base, rhymePos);
 }
 
 function decodeExplicitAsat(mlr: string, base: string, pos: number): DecodeStep {
@@ -272,14 +264,13 @@ function finishSyllableDecode(
   start: number,
   onsetUnicode: string,
   baseConsonant: string,
-  hasMedial: boolean,
   rhymePos: number,
 ): DecodeStep {
   const matchedRhyme = matchRhymeAt(mlr, rhymePos);
   if (!matchedRhyme) {
     throw new MlrError(`A consonant needs a vowel letter at index ${start}`, start);
   }
-  const rhymeUnicode = applyTallAa(baseConsonant, hasMedial, matchedRhyme.unicode);
+  const rhymeUnicode = applyTallAa(baseConsonant, onsetUnicode.slice(baseConsonant.length), matchedRhyme.unicode);
   return {
     unicode: onsetUnicode + rhymeUnicode,
     nextPos: rhymePos + matchedRhyme.key.length,
@@ -385,7 +376,9 @@ export function decode(mlr: string): string {
     const step: DecodeStep | null =
       decodeConsonantOnsetAt(mlr, i) ?? decodeVowelInitialAt(mlr, i, afterA);
     if (step) {
-      out += afterKaStack(out, step.unicode) ? normalizeTallAaToShort(step.unicode) : step.unicode;
+      // After a stack the sign follows the TOP consonant (spec §3), not the syllable's own base.
+      const top = stackTopBefore(out);
+      out += top === undefined ? step.unicode : restyleAfterStack(top, step.unicode);
       i = step.nextPos;
       afterA = step.endsInA === true;
       continue;

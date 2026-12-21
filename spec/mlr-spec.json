@@ -455,6 +455,8 @@
   "normalization": {
     "tallAaConsonants": ["ခ", "ဂ", "င", "ဒ", "ပ", "ဝ"],
     "tallAaBlockedByMedials": ["ျ", "ြ", "ွ", "ှ"],
+    "tallAaMedialPairs": ["ဒွ", "ခွ", "ဝှ"],
+    "lexicalShortAa": ["အဓိပ္ပာယ်"],
     "tallAaMap": {
       "ာ": "ါ",
       "ော": "ေါ"

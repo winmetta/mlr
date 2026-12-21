@@ -92,27 +92,27 @@ written as `U+XXXX`.
 
 ## 5. Burmese and Pāḷi script terms
 
-| Term                         | Meaning                                                                                                                      | MLR example                  |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| **Burmese / Myanmar**        | The language and its script. Official name: Myanmar. "Burmese" is the common English name for the language.                  |                              |
-| **Pāḷi**                     | The scriptural language of Theravāda Buddhism, written in Myanmar script in Myanmar.                                         |                              |
-| **Consonant**                | A base letter, such as `က`. It carries the inherent vowel _a_.                                                               | `ka` = `က`                   |
-| **Medial**                   | A sign added after a consonant to modify its sound: `ျ`, `ြ`, `ွ`, `ှ`.                                                        | `kywa` = `ကျွ`                |
-| **Vowel sign**               | A mark that sets the vowel. `ေ` is stored after its consonant but displayed before it.                                       |                              |
-| **Tone mark**                | Marks that set the tone: dot below `့` (creaky) and visarga `း` (high).                                                       | `ke.` = `ကေ့`, `kaa:` = `ကား` |
-| **Asat (`်`)**                | `U+103A`. The "killer" sign that silences a consonant's vowel.                                                               | `kf` = `က်`                   |
-| **Virama (`္`)**              | `U+1039`. An invisible-looking sign that stacks the next consonant under the previous one.                                   | `dhamxma` = `ဓမ္မ`            |
-| **Kinzi (`င်္`)**              | A special stacked form of `င` written above a following consonant.                                                           | `mangxgalaapaa` = `မင်္ဂလာပါ`  |
-| **Anusvara (`ံ`)**            | `U+1036`. A nasal sign. MLR writes it `M` to tell `ကံ` from `ကမ်`.                                                             | `kaM` = `ကံ`                  |
-| **Visarga (`း`)**            | `U+1038`. The sign for high tone.                                                                                            |                              |
-| **Tall aa (`ါ`)**            | `U+102B`. The "tall" form of `ာ` (`U+102C`) used after `ခ ဂ င ဒ ပ ဝ` when there is no medial. MLR enforces it when encoding. |                              |
-| **Ha-hto (`ှ`)**              | `U+103E`. A medial that adds breathiness. Typed before the consonant in MLR, stored after it in Unicode.                     | `hma` = `မှ`                  |
-| **Retroflex**                | A group of Pāḷi consonants pronounced with the tongue curled back: `ဋ ဌ ဍ ဎ ဏ`. In MLR they use uppercase letters.           | `Ta`, `Na`                   |
-| **Dental**                   | Consonants pronounced with the tongue at the teeth: `တ ထ ဒ ဓ န`. In MLR these use lowercase letters.                         | `ta`, `na`                   |
-| **Aspirated**                | Pronounced with a puff of air. In MLR the consonant is followed by `h`.                                                      | `kha` = `ခ`                  |
-| **Syllable**                 | A single beat of sound. MLR syllables follow `[Initial] + [Medial] + [Rhyme] + [Tone]`.                                      |                              |
-| **Vowel carrier (`အ`)**      | A letter used to carry a vowel when a syllable has no consonant.                                                             | `a` = `အ`, `aung` = `အောင်`   |
-| **Syllable separator (`-`)** | Inserted by `encode()` only when needed so `decode()` cannot misread two syllables as one.                                   | `kan-aung` = `ကန်အောင်`        |
+| Term                         | Meaning                                                                                                                                                              | MLR example                  |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| **Burmese / Myanmar**        | The language and its script. Official name: Myanmar. "Burmese" is the common English name for the language.                                                          |                              |
+| **Pāḷi**                     | The scriptural language of Theravāda Buddhism, written in Myanmar script in Myanmar.                                                                                 |                              |
+| **Consonant**                | A base letter, such as `က`. It carries the inherent vowel _a_.                                                                                                       | `ka` = `က`                   |
+| **Medial**                   | A sign added after a consonant to modify its sound: `ျ`, `ြ`, `ွ`, `ှ`.                                                                                                | `kywa` = `ကျွ`                |
+| **Vowel sign**               | A mark that sets the vowel. `ေ` is stored after its consonant but displayed before it.                                                                               |                              |
+| **Tone mark**                | Marks that set the tone: dot below `့` (creaky) and visarga `း` (high).                                                                                               | `ke.` = `ကေ့`, `kaa:` = `ကား` |
+| **Asat (`်`)**                | `U+103A`. The "killer" sign that silences a consonant's vowel.                                                                                                       | `kf` = `က်`                   |
+| **Virama (`္`)**              | `U+1039`. An invisible-looking sign that stacks the next consonant under the previous one.                                                                           | `dhamxma` = `ဓမ္မ`            |
+| **Kinzi (`င်္`)**              | A special stacked form of `င` written above a following consonant.                                                                                                   | `mangxgalaapaa` = `မင်္ဂလာပါ`  |
+| **Anusvara (`ံ`)**            | `U+1036`. A nasal sign. MLR writes it `M` to tell `ကံ` from `ကမ်`.                                                                                                     | `kaM` = `ကံ`                  |
+| **Visarga (`း`)**            | `U+1038`. The sign for high tone.                                                                                                                                    |                              |
+| **Tall aa (`ါ`)**            | `U+102B`. The "tall" form of `ာ` (`U+102C`) used after `ခ ဂ င ဒ ပ ဝ` (for a stack, the top letter; with a medial only after `ဒွ ခွ ဝှ`). MLR enforces it when encoding. |                              |
+| **Ha-hto (`ှ`)**              | `U+103E`. A medial that adds breathiness. Typed before the consonant in MLR, stored after it in Unicode.                                                             | `hma` = `မှ`                  |
+| **Retroflex**                | A group of Pāḷi consonants pronounced with the tongue curled back: `ဋ ဌ ဍ ဎ ဏ`. In MLR they use uppercase letters.                                                   | `Ta`, `Na`                   |
+| **Dental**                   | Consonants pronounced with the tongue at the teeth: `တ ထ ဒ ဓ န`. In MLR these use lowercase letters.                                                                 | `ta`, `na`                   |
+| **Aspirated**                | Pronounced with a puff of air. In MLR the consonant is followed by `h`.                                                                                              | `kha` = `ခ`                  |
+| **Syllable**                 | A single beat of sound. MLR syllables follow `[Initial] + [Medial] + [Rhyme] + [Tone]`.                                                                              |                              |
+| **Vowel carrier (`အ`)**      | A letter used to carry a vowel when a syllable has no consonant.                                                                                                     | `a` = `အ`, `aung` = `အောင်`   |
+| **Syllable separator (`-`)** | Inserted by `encode()` only when needed so `decode()` cannot misread two syllables as one.                                                                           | `kan-aung` = `ကန်အောင်`        |
 
 ## 6. Project terms
 

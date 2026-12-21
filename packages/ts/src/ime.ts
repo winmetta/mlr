@@ -6,6 +6,7 @@ import {
   VIRAMA,
   VOWEL_CARRIER,
   applyTallAa,
+  restyleAfterStack,
   spec,
   type Tone,
 } from "./spec.js";
@@ -90,7 +91,10 @@ function expandEscapeSequence(input: string): string[] | null {
     if (parts[0] !== "ng" && consonant === undefined) return null;
     const left = parts[0] === "ng" ? KINZI_UNICODE : consonant + VIRAMA;
     const rightCandidates = expandSyllable(parts[1], true);
-    return rightCandidates.length > 0 ? rightCandidates.map((r) => left + r) : null;
+    if (rightCandidates.length === 0) return null;
+    // After a stack the aa sign follows the top consonant; after a kinzi, the consonant under it.
+    const top = parts[0] === "ng" ? undefined : consonant;
+    return rightCandidates.map((r) => left + (top === undefined ? r : restyleAfterStack(top, r)));
   }
   for (const asatKey of ASAT_FUZZY) {
     if (input.endsWith(asatKey)) {
@@ -107,7 +111,7 @@ function expandPreOnset(preKey: string, rest: string): string[] {
   const out: string[] = [];
   for (const onset of onsets) {
     for (const r of rhymes) {
-      out.push(onset + applyTallAa(onset[0], onset.length > 1, r));
+      out.push(onset + applyTallAa(onset[0], onset.slice(1), r));
     }
   }
   return unique(out);
@@ -170,7 +174,7 @@ function expandAfterConsonants(bases: string[], rest: string): string[] {
     out.push(...expandWithMedials(bases, spec.medials.postConsonant[medialKey], rest.slice(medialKey.length)));
   }
   for (const r of matchRhymeCandidates(rest)) {
-    for (const b of bases) out.push(b + applyTallAa(b, false, r));
+    for (const b of bases) out.push(b + applyTallAa(b, "", r));
   }
   return unique(out);
 }
@@ -179,7 +183,7 @@ function expandWithMedials(bases: string[], medials: string[], afterMedial: stri
   const out: string[] = [];
   for (const r of matchRhymeCandidates(afterMedial)) {
     for (const b of bases) {
-      for (const m of medials) out.push(b + m + applyTallAa(b, true, r));
+      for (const m of medials) out.push(b + m + applyTallAa(b, m, r));
     }
   }
   return unique(out);

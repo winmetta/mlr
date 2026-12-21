@@ -224,39 +224,46 @@ describe("MLR Spec Conformance", () => {
     });
   });
 
-  describe("7b. Tall ါ versus short ာ: the rule and each exception", () => {
+  describe("7b. Tall ါ versus short ာ: the top-letter rule and each exception", () => {
     const TALL = ["ခ", "ဂ", "င", "ဒ", "ပ", "ဝ"];
     const MEDIALS = ["ျ", "ြ", "ွ", "ှ"];
+    const TALL_PAIRS = new Set(["ဒွ", "ခွ", "ဝှ"]);
     const consonants = Array.from({ length: 33 }, (_, i) => String.fromCodePoint(0x1000 + i));
     const others = [...consonants.filter((c) => !TALL.includes(c)), "အ"];
+    const codes = (text: string): string[] => validate(text).map((i) => i.code);
 
-    it("the six base consonants take the tall form, also with ေ and an asat", () => {
+    /** Both spellings of a word: the one the rule wants must work, the other must be refused. */
+    const expectForm = (word: string, tall: boolean): void => {
+      const wanted = tall ? word.replace(/ာ/g, "ါ") : word.replace(/ါ/g, "ာ");
+      const other = tall ? word.replace(/ါ/g, "ာ") : word.replace(/ာ/g, "ါ");
+      expect(codes(wanted), wanted).toEqual([]);
+      expect(codes(other), other).toEqual(["tall-aa"]);
+      expect(decode(encode(wanted)), wanted).toBe(wanted);
+      expect(() => encode(other), other).toThrow(MlrError);
+    };
+
+    it("plain ခ ဂ င ဒ ပ ဝ take the tall form, also with ေ and an asat", () => {
       for (const c of TALL) {
-        expect(decode(encode(`${c}ါ`)), c).toBe(`${c}ါ`);
+        expectForm(`${c}ာ`, true);
         expect(decode(encode(`${c}ေါ်`)), c).toBe(`${c}ေါ်`);
-        expect(validate(`${c}ါ`), c).toEqual([]);
         expect(validate(`${c}ေါ်`), c).toEqual([]);
-        expect(validate(`${c}ာ`).map((i) => i.code), c).toEqual(["tall-aa"]);
+        expect(codes(`${c}ော်`), c).toEqual(["tall-aa"]);
       }
     });
 
-    // Decided (spec §3): ဒွ ခွ ဝှ take the tall form, but the codec does not implement that yet, so
-    // the loops below leave them out and the provisional test at the end pins today's behaviour.
-    const TALL_PAIRS = new Set(["ဒွ", "ခွ", "ဝှ"]);
-
-    it("any other medial gives the short form, also with ေ", () => {
+    it("every other medial gives the short form, also with ေ", () => {
       for (const c of TALL) {
         for (const m of MEDIALS) {
           if (TALL_PAIRS.has(c + m)) continue;
           for (const tail of ["ာ", "ော", "ော်"]) {
             const text = `${c}${m}${tail}`;
             expect(validate(text), text).toEqual([]);
-            expect(validate(text.replace("ာ", "ါ")).map((i) => i.code), text).toEqual(["tall-aa"]);
-            // A few medial pairs (such as ခှ) have no MLR key; the rule is still checked above.
+            expect(codes(text.replace("ာ", "ါ")), text).toEqual(["tall-aa"]);
             let mlr: string | undefined;
             try {
               mlr = encode(text);
             } catch (error) {
+              // A few medial pairs (such as ခှ) have no MLR key; the rule is still checked above.
               expect(error).toBeInstanceOf(MlrError);
             }
             if (mlr !== undefined) expect(decode(mlr), text).toBe(text);
@@ -265,8 +272,23 @@ describe("MLR Spec Conformance", () => {
       }
     });
 
+    it("the pairs ဒွ ခွ ဝှ take the tall form, with and without ေ", () => {
+      for (const word of ["ဒွာ", "ခွာ", "ဝှာ", "ဒွာရ", "ဇိဝှာ", "ဒွော်", "ခွော", "ဝှော်"]) {
+        expectForm(word.replace(/ာ/g, "ါ").replace(/ော/g, "ေါ"), true);
+      }
+      expect(decode("dwaa")).toBe("ဒွါ");
+      expect(decode("khwaa")).toBe("ခွါ");
+      expect(decode("hwaa")).toBe("ဝှါ");
+      expect(decode("dwaw")).toBe("ဒွေါ်");
+      expect(suggestUnicodes("khwaa")).toContain("ခွါ");
+      expect(suggestUnicodes("khwaa")).not.toContain("ခွာ");
+      // ဒြ ဂြ and the other medials stay short.
+      expectForm("ဒြာ", false);
+      expectForm("ဂြာ", false);
+    });
+
     it("pins the printed examples", () => {
-      for (const word of ["ချာ", "ခြာ", "ခွာ", "ပျာ", "ပြာ", "ဖွာ", "ချော", "ခြောက်", "ပျော်", "ပြော", "နှောက်", "ဒေါ်", "ခေါ်", "ပေါင်း", "ငါ", "ဝါ"]) {
+      for (const word of ["ချာ", "ခြာ", "ပျာ", "ပြာ", "ဖွာ", "ချော", "ခြောက်", "ပျော်", "ပြော", "နှောက်", "ဒေါ်", "ခေါ်", "ပေါင်း", "ငါ", "ဝါ", "ဒွါရ", "ခွါ", "ဇိဝှါ"]) {
         expect(validate(word), word).toEqual([]);
         expect(decode(encode(word)), word).toBe(word);
       }
@@ -277,7 +299,7 @@ describe("MLR Spec Conformance", () => {
         expect(decode(encode(`${c}ာ`)), c).toBe(`${c}ာ`);
         expect(decode(encode(`${c}ော`)), c).toBe(`${c}ော`);
         expect(validate(`${c}ာ`), c).toEqual([]);
-        expect(validate(`${c}ါ`).map((i) => i.code), c).toEqual(["tall-aa"]);
+        expect(codes(`${c}ါ`), c).toEqual(["tall-aa"]);
         expect(() => encode(`${c}ါ`), c).toThrow(MlrError);
       }
     });
@@ -285,67 +307,50 @@ describe("MLR Spec Conformance", () => {
     it("ဓ is not a tall consonant: it takes the short form", () => {
       expect(decode("dhaa")).toBe("ဓာ");
       expect(encode("ဓာတ်")).toBe("dhaatf");
-      expect(validate("ဓာတ်")).toEqual([]);
-      expect(validate("ဓါ").map((i) => i.code)).toEqual(["tall-aa"]);
-      expect(() => encode("ဓါ")).toThrow(MlrError);
+      expectForm("ဓာတ်", false);
     });
 
-    it("the IME suggests the tall form after the six and the short form after a medial", () => {
-      expect(suggestUnicodes("khaa")).toContain("ခါ");
-      expect(suggestUnicodes("khaa")).not.toContain("ခာ");
-      expect(suggestUnicodes("pyaa")).toContain("ပျာ");
-      expect(suggestUnicodes("hngaa")).toContain("ငှာ");
-    });
-
-    it("the stack က္ခ takes the short ာ (decided: သိက္ခာ); plain ဒ stays tall", () => {
+    it("a stack takes the form of its TOP consonant, not the bottom one", () => {
+      // Tall: the top is one of the six.
+      for (const stack of ["ဒ္ဓ", "ဒ္ဒ", "ပ္ပ", "ပ္ဖ", "ဂ္ဂ", "ဂ္ဃ", "ဒ္ဘ", "ပ္ဗ"]) {
+        expectForm(`သ${stack}ာ`, true);
+        expectForm(`သ${stack}ော`.replace("ော", "ာ"), true);
+      }
+      // Short: the top is any other letter, even when the bottom is one of the six.
+      for (const stack of ["က္ခ", "မ္ပ", "န္ဒ", "က္ဂ", "ဇ္ဂ", "လ္ဂ", "တ္ပ", "သ္ဝ", "န္ဓ", "တ္တ", "န္တ", "မ္မ", "ဋ္ဌ", "ဗ္ဗ", "စ္ဆ", "န္န", "တ္ထ", "မ္ဓ"]) {
+        expectForm(`သ${stack}ာ`, false);
+      }
       expect(encode("သိက္ခာ")).toBe("thikxkhaa");
-      expect(decode("thikxkhaa")).toBe("သိက္ခာ");
-      expect(decode("sakxkhaa")).toBe("စက္ခာ");
-      expect(decode("thikxkhaw")).toBe("သိက္ခော်");
-      expect(() => encode("သိက္ခါ")).toThrow(MlrError);
-      expect(validate("သိက္ခာ")).toEqual([]);
-      expect(validate("သိက္ခါ").map((i) => i.code)).toEqual(["tall-aa"]);
+      expect(decode("thadxdhaa")).toBe("သဒ္ဓါ");
+      expect(decode("thamxpaa")).toBe("သမ္ပာ");
+      expect(decode("thanxdaa")).toBe("သန္ဒာ");
+      expect(decode("thadxdhaw:")).toBe("သဒ္ဓေါ");
+      expect(decode("thanxdhaw:")).toBe("သန္ဓော");
       expect(suggestUnicodes("thikxkhaa")).toEqual(["သိက္ခာ"]);
-      expect(encode("ဒါ")).toBe("daa");
-      expect(validate("ဒါ")).toEqual([]);
+      expect(suggestUnicodes("thadxdhaa")).toContain("သဒ္ဓါ");
+      expect(suggestUnicodes("thadxdhaa")).not.toContain("သဒ္ဓာ");
     });
 
-    it("အဓိပ္ပာယ် is a Burmese lexical exception: the short ာ stays after the tall stack ပ္ပ (decided)", () => {
+    it("a kinzi takes the form of the consonant under it", () => {
+      for (const word of ["သင်္ခါရ", "မင်္ဂါ"]) expectForm(word, true);
+      for (const word of ["သင်္ဃာ", "သင်္ကာ"]) expectForm(word, false);
+    });
+
+    it("အဓိပ္ပာယ် is a Burmese lexical exception: the short ာ stays after the tall stack ပ္ပ", () => {
       expect(encode("အဓိပ္ပာယ်")).toBe("adhipxpaayf");
       expect(decode("adhipxpaayf")).toBe("အဓိပ္ပာယ်");
       expect(validate("အဓိပ္ပာယ်")).toEqual([]);
+      expect(validate("အဓိပ္ပာယ်ကို")).toEqual([]);
       // In Pāḷi the rule applies: the tall form is written with the separator.
       expect(encode("အဓိပ္ပါယ်")).toBe("adhipxpaa-yf");
       expect(decode("adhipxpaa-yf")).toBe("အဓိပ္ပါယ်");
       expect(validate("အဓိပ္ပါယ်")).toEqual([]);
       expect(encode("သပ္ပါယ")).toBe("thapxpaaya");
+      expect(codes("သပ္ပာယ")).toEqual(["tall-aa"]);
     });
 
-    // Provisional: the codec does not implement the whole decided rule yet (spec §3, "Implementation
-    // status"). These pin what the code does today, so a change is deliberate. They are NOT the
-    // spelling rule: the decided rule looks at the TOP consonant of a stack, so the spelling is tall
-    // after ဒ္ဓ ပ္ဖ ဂ္ဃ and ဒွ ခွ ဝှ, and short after မ္ပ န္ဒ.
-    it("pins today's gaps against the decided rule (provisional)", () => {
-      for (const word of ["ဒွာ", "ခွာ", "ဝှာ"]) {
-        expect(validate(word), word).toEqual([]);
-        expect(validate(word.replace("ာ", "ါ")).map((i) => i.code), word).toEqual(["tall-aa"]);
-        expect(decode(encode(word)), word).toBe(word);
-      }
-      expect(() => encode("သဒ္ဓါ")).toThrow(MlrError);
-      expect(decode(encode("သဒ္ဓာ"))).toBe("သဒ္ဓာ");
-      expect(() => encode("သမ္ပာ")).toThrow(MlrError);
-      expect(() => encode("သန္ဒာ")).toThrow(MlrError);
-    });
-
-    it("after any other stack, encode follows the last consonant and validate accepts both forms (provisional)", () => {
-      expect(decode("thakxkhaa")).toBe("သက္ခာ");
-      expect(decode("mangxkhaa")).toBe("မင်္ခါ");
-      // Only က္ခ is decided: the other consonants after က္ keep the plain rule.
-      for (const c of ["ဂ", "ဒ", "ပ", "ဝ"]) {
-        expect(decode(encode(`က္${c}ါ`)), c).toBe(`က္${c}ါ`);
-      }
-      expect(validate("သဒ္ဒါ")).toEqual([]);
-      expect(validate("သဒ္ဒာ")).toEqual([]);
+    it("a stack followed by a medial gives the short form (not covered by the rule yet)", () => {
+      expect(codes("ပ္ပျာ")).toEqual([]);
     });
   });
 
@@ -449,7 +454,7 @@ describe("MLR Spec Conformance", () => {
           const c = pick(next, consonants);
           const m = pick(next, medials);
           let r = pick(next, rhymes);
-          const isTall = tall.has(c) && !m;
+          const isTall = tall.has(c) && (!m || ["ဒွ", "ခွ", "ဝှ"].includes(c + m));
           r = isTall ? r.replace("ော", "ေါ").replace("ာ", "ါ") : r;
           return c + m + r + pick(next, tones);
         })
@@ -549,8 +554,8 @@ describe("MLR Spec Conformance", () => {
 
     it("reads bh as ဗ first, and as the Pāḷi ဘ first after a stack key", () => {
       expect(suggestUnicodes("bhaa")).toEqual(["ဗာ", "ဘာ"]);
-      expect(suggestUnicodes("dxbhaa")[0]).toBe("ဒ္ဘာ");
-      expect(suggestUnicodes("dxbhaa")).toContain("ဒ္ဗာ");
+      expect(suggestUnicodes("dxbhaa")[0]).toBe("ဒ္ဘါ");
+      expect(suggestUnicodes("dxbhaa")).toContain("ဒ္ဗါ");
     });
   });
 

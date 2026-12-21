@@ -85,6 +85,8 @@ export interface MlrSpec {
   normalization: {
     tallAaConsonants: string[];
     tallAaBlockedByMedials: string[];
+    tallAaMedialPairs: string[];
+    lexicalShortAa: string[];
     tallAaMap: Record<string, string>;
     canonicalCodepointOrder: string[];
   };
@@ -115,6 +117,22 @@ export const KINZI_UNICODE = `\u1004${ASAT}${VIRAMA}`;
 
 export const TALL_AA_CONSONANTS = new Set(spec.normalization.tallAaConsonants);
 export const MEDIAL_CHARS = new Set(spec.normalization.tallAaBlockedByMedials);
+/** The consonant + medial pairs that take the tall form although a medial is attached. */
+export const TALL_AA_MEDIAL_PAIRS = new Set(spec.normalization.tallAaMedialPairs);
+/** Burmese words that keep the short ာ against the rule (spec §3, lexical exceptions). */
+export const LEXICAL_SHORT_AA = spec.normalization.lexicalShortAa;
+
+const isConsonantChar = (ch: string | undefined): boolean =>
+  ch !== undefined && ch >= "\u1000" && ch <= "\u1021";
+
+/**
+ * Does the aa sign take the tall form after `letter`, the letter it sits next to (the consonant
+ * itself, the top consonant of a stack, the consonant under a kinzi), with these medials?
+ */
+export function takesTallAa(letter: string, medials = ""): boolean {
+  if (!TALL_AA_CONSONANTS.has(letter)) return false;
+  return medials === "" || TALL_AA_MEDIAL_PAIRS.has(letter + medials);
+}
 
 /**
  * Apply tall-aa (`ါ` / `ေါ`) normalization when the base consonant is round
@@ -122,10 +140,12 @@ export const MEDIAL_CHARS = new Set(spec.normalization.tallAaBlockedByMedials);
  */
 export function applyTallAa(
   baseConsonant: string,
-  hasMedial: boolean,
+  medials: boolean | string,
   rhymeUnicode: string,
 ): string {
-  if (hasMedial || !TALL_AA_CONSONANTS.has(baseConsonant)) {
+  // `true` is a medial of unknown kind: it blocks the tall form, as before the pair exceptions.
+  const tall = typeof medials === "boolean" ? !medials && takesTallAa(baseConsonant) : takesTallAa(baseConsonant, medials);
+  if (!tall) {
     return rhymeUnicode;
   }
   let result = rhymeUnicode;
@@ -135,6 +155,32 @@ export function applyTallAa(
     }
   }
   return result;
+}
+
+/**
+ * The top consonant of the stack that ends `text` (`သိက္` gives `က`; `က္ခ္` gives `က`), or
+ * undefined when `text` does not end in a virama after a consonant. A kinzi (`င်္`) is not a stack:
+ * its virama follows the asat, and the consonant under it decides the sign.
+ */
+export function stackTopBefore(text: string): string | undefined {
+  let top: string | undefined;
+  let i = text.length;
+  while (i >= 2 && text[i - 1] === VIRAMA && isConsonantChar(text[i - 2])) {
+    top = text[i - 2];
+    i -= 2;
+  }
+  return top;
+}
+
+/**
+ * Give a syllable that follows a stack the aa sign of the stack's TOP consonant: tall after one of
+ * ခ ဂ င ဒ ပ ဝ, short otherwise, and short when the syllable has a medial. The syllable comes with
+ * the sign its own base consonant would take; this replaces it.
+ */
+export function restyleAfterStack(top: string, syllable: string): string {
+  const short = normalizeTallAaToShort(syllable);
+  if ([...short].some((ch) => MEDIAL_CHARS.has(ch))) return short;
+  return applyTallAa(top, "", short);
 }
 
 /**

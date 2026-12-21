@@ -3,7 +3,8 @@ import {
   ASAT,
   DOT_BELOW,
   MEDIAL_CHARS,
-  TALL_AA_CONSONANTS,
+  LEXICAL_SHORT_AA,
+  takesTallAa,
   VIRAMA,
   VISARGA,
   VOWEL_AA,
@@ -132,6 +133,9 @@ class Scanner {
       this.pos += 1;
     } else if (this.text.startsWith(AFORESAID, this.pos)) {
       this.pos += AFORESAID.length;
+    } else if (LEXICAL_SHORT_AA.some((word) => this.text.startsWith(word, this.pos))) {
+      // A Burmese word that keeps the short ာ against the rule (spec §3): accepted as written.
+      this.pos += LEXICAL_SHORT_AA.find((word) => this.text.startsWith(word, this.pos))!.length;
     } else if (INDEPENDENT_VOWELS.has(ch)) {
       this.pos += 1;
       this.tone();
@@ -150,30 +154,30 @@ class Scanner {
   private syllable(): void {
     if (this.startsKinzi()) this.pos += 3;
     let base = this.text[this.pos];
+    // The letter the aa sign sits next to: the consonant itself, the TOP consonant of a stack, or
+    // the consonant under a kinzi (spec §3).
+    const top = base;
     let stacked = false;
-    let kaStack = false;
     this.pos += 1;
     while (this.peek() === VIRAMA && isConsonant(this.peek(1))) {
       stacked = true;
-      kaStack = base === "က" && this.text[this.pos + 1] === "ခ";
       base = this.text[this.pos + 1];
       this.pos += 2;
     }
-    const hasMedial = this.medials();
-    this.vowel(base, hasMedial, stacked, kaStack);
+    const medials = this.medials();
+    this.vowel(stacked ? top : base, medials, stacked);
     this.coda();
   }
 
-  private medials(): boolean {
+  private medials(): string {
     const start = this.pos;
     if (MEDIAL_Y.has(this.peek() ?? "")) this.pos += 1;
     if (this.peek() === MEDIAL_W) this.pos += 1;
     if (this.peek() === MEDIAL_H) this.pos += 1;
-    const read = this.text.slice(start, this.pos);
-    return [...read].some((m) => MEDIAL_CHARS.has(m));
+    return this.text.slice(start, this.pos);
   }
 
-  private vowel(base: string, hasMedial: boolean, stacked: boolean, kaStack: boolean): void {
+  private vowel(letter: string, medials: string, stacked: boolean): void {
     const start = this.pos;
     let rank = 0;
     let signs = "";
@@ -184,7 +188,7 @@ class Scanner {
       signs += this.peek();
       this.pos += 1;
     }
-    if (!stacked || kaStack) this.checkAa(base, hasMedial, kaStack);
+    this.checkAa(letter, medials, stacked);
     const plain = signs.replace(VOWEL_TALL_AA, VOWEL_AA);
     if (!VOWEL_SEQUENCES.has(plain)) {
       this.issues.add(start, signs.length, "vowel-combination", `The vowel signs ${signs} do not occur together`);
@@ -194,18 +198,19 @@ class Scanner {
   }
 
   /**
-   * ါ after a round consonant with no medial, ာ everywhere else (spec §3). After the stack `က္ခ`
-   * the short ာ is required (`သိက္ခာ`). Other stacks are not checked: that rule is still open
-   * (`သဒ္ဒါ` is tall, `အဓိပ္ပာယ်` short).
+   * The aa sign takes the form that suits the letter it sits next to (spec §3): ါ after ခ ဂ င ဒ ပ ဝ,
+   * ာ after every other letter. For a stack that letter is the top consonant; for a kinzi, the
+   * consonant under it. Any medial gives ာ, except the pairs ဒွ ခွ ဝှ, which take ါ.
    */
-  private checkAa(base: string, hasMedial: boolean, kaStack: boolean): void {
+  private checkAa(letter: string, medials: string, stacked: boolean): void {
     const aa = this.text[this.pos - 1];
     if (aa !== VOWEL_AA && aa !== VOWEL_TALL_AA) return;
-    const wantTall = TALL_AA_CONSONANTS.has(base) && !hasMedial && !kaStack;
+    // A medial after a stack is not covered by the rule yet: it gives the short form.
+    const wantTall = stacked ? medials === "" && takesTallAa(letter) : takesTallAa(letter, medials);
     if (wantTall && aa === VOWEL_AA) {
-      this.issues.add(this.pos - 1, 1, "tall-aa", `After ${base} write the tall ${VOWEL_TALL_AA}, not ${VOWEL_AA}`);
+      this.issues.add(this.pos - 1, 1, "tall-aa", `After ${letter} write the tall ${VOWEL_TALL_AA}, not ${VOWEL_AA}`);
     } else if (!wantTall && aa === VOWEL_TALL_AA) {
-      const why = hasMedial ? "a medial" : kaStack ? "the stack က္ခ" : `${base}`;
+      const why = medials !== "" ? "a medial" : letter;
       this.issues.add(this.pos - 1, 1, "tall-aa", `After ${why} write ${VOWEL_AA}, not the tall ${VOWEL_TALL_AA}`);
     }
   }
