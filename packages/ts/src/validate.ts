@@ -4,6 +4,7 @@ import {
   DOT_BELOW,
   MEDIAL_CHARS,
   LEXICAL_SHORT_AA,
+  TALL_AA_ALSO_ACCEPTED_PAIRS,
   takesTallAa,
   VIRAMA,
   VISARGA,
@@ -210,6 +211,7 @@ class Scanner {
     if (wantTall && aa === VOWEL_AA) {
       this.issues.add(this.pos - 1, 1, "tall-aa", `After ${letter} write the tall ${VOWEL_TALL_AA}, not ${VOWEL_AA}`);
     } else if (!wantTall && aa === VOWEL_TALL_AA) {
+      if (!stacked && TALL_AA_ALSO_ACCEPTED_PAIRS.has(letter + medials)) return;
       const why = medials !== "" ? "a medial" : letter;
       this.issues.add(this.pos - 1, 1, "tall-aa", `After ${why} write ${VOWEL_AA}, not the tall ${VOWEL_TALL_AA}`);
     }

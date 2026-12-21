@@ -258,7 +258,8 @@ describe("MLR Spec Conformance", () => {
           for (const tail of ["ာ", "ော", "ော်"]) {
             const text = `${c}${m}${tail}`;
             expect(validate(text), text).toEqual([]);
-            expect(codes(text.replace("ာ", "ါ")), text).toEqual(["tall-aa"]);
+            // validate also accepts the tall ငှါ (see below); every other pair refuses it.
+            if (c + m !== "ငှ") expect(codes(text.replace("ာ", "ါ")), text).toEqual(["tall-aa"]);
             let mlr: string | undefined;
             try {
               mlr = encode(text);
@@ -347,6 +348,31 @@ describe("MLR Spec Conformance", () => {
       expect(validate("အဓိပ္ပါယ်")).toEqual([]);
       expect(encode("သပ္ပါယ")).toBe("thapxpaaya");
       expect(codes("သပ္ပာယ")).toEqual(["tall-aa"]);
+    });
+
+    it("plain င: ငါ ငါး ငါ့ are tall; ငှာ is the default and ငှါ is also accepted; ငြာ ငြား are short", () => {
+      for (const word of ["ငါ", "ငါး", "ငါ့"]) {
+        expect(validate(word), word).toEqual([]);
+        expect(codes(word.replace("ါ", "ာ")), word).toEqual(["tall-aa"]);
+      }
+      // MLR has no key for the dot below after ာ, so ငါ့ is checked but not encoded.
+      for (const word of ["ငါ", "ငါး"]) expect(decode(encode(word)), word).toBe(word);
+      expect(decode("hngaa")).toBe("ငှာ");
+      expect(validate("ငှာ")).toEqual([]);
+      expect(validate("ငှါ")).toEqual([]);
+      expect(() => encode("ငှါ")).toThrow(MlrError);
+      for (const word of ["ငြာ", "ငြား"]) {
+        expect(validate(word), word).toEqual([]);
+        expect(codes(word.replace("ာ", "ါ")), word).toEqual(["tall-aa"]);
+        expect(decode(encode(word)), word).toBe(word);
+      }
+    });
+
+    it("ဆုတ်ခွာ keeps the short ာ after ခွ (a lexical exception to the tall pair)", () => {
+      expect(validate("ဆုတ်ခွာ")).toEqual([]);
+      expect(validate("ဆုတ်ခွာသည်")).toEqual([]);
+      expect(validate("ဆုတ်ခွါ")).toEqual([]);
+      expect(codes("ခွာ")).toEqual(["tall-aa"]);
     });
 
     it("a stack followed by a medial gives the short form (not covered by the rule yet)", () => {

@@ -456,7 +456,8 @@
     "tallAaConsonants": ["ခ", "ဂ", "င", "ဒ", "ပ", "ဝ"],
     "tallAaBlockedByMedials": ["ျ", "ြ", "ွ", "ှ"],
     "tallAaMedialPairs": ["ဒွ", "ခွ", "ဝှ"],
-    "lexicalShortAa": ["အဓိပ္ပာယ်"],
+    "tallAaAlsoAcceptedPairs": ["ငှ"],
+    "lexicalShortAa": ["အဓိပ္ပာယ်", "ဆုတ်ခွာ"],
     "tallAaMap": {
       "ာ": "ါ",
       "ော": "ေါ"

@@ -86,6 +86,7 @@ export interface MlrSpec {
     tallAaConsonants: string[];
     tallAaBlockedByMedials: string[];
     tallAaMedialPairs: string[];
+    tallAaAlsoAcceptedPairs: string[];
     lexicalShortAa: string[];
     tallAaMap: Record<string, string>;
     canonicalCodepointOrder: string[];
@@ -119,6 +120,11 @@ export const TALL_AA_CONSONANTS = new Set(spec.normalization.tallAaConsonants);
 export const MEDIAL_CHARS = new Set(spec.normalization.tallAaBlockedByMedials);
 /** The consonant + medial pairs that take the tall form although a medial is attached. */
 export const TALL_AA_MEDIAL_PAIRS = new Set(spec.normalization.tallAaMedialPairs);
+/**
+ * Consonant + medial pairs that take the short ာ by default, where `validate` also accepts the tall
+ * ါ (`ငှာ` is the default spelling, `ငှါ` is accepted). `encode` and `decode` write only the default.
+ */
+export const TALL_AA_ALSO_ACCEPTED_PAIRS = new Set(spec.normalization.tallAaAlsoAcceptedPairs);
 /** Burmese words that keep the short ာ against the rule (spec §3, lexical exceptions). */
 export const LEXICAL_SHORT_AA = spec.normalization.lexicalShortAa;
 
