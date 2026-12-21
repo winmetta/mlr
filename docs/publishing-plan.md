@@ -26,7 +26,7 @@ After the first public release: the spec is settled, the Burmese guides have had
 
 ## Steps in the platform repository (after the first release)
 
-1. Add `"@winmetta/mlr": "^1.0.0"` to `apps/web/package.json` and remove the workspace package `packages/mlr`.
+1. Add `"@winmetta/mlr": "^2.0.0"` to `apps/web/package.json` and remove the workspace package `packages/mlr`.
 2. Delete `scripts/sync-mlr.mjs`, the `mlr:sync` and `mlr:check` scripts, `packages/mlr/VENDORED.json`, `packages/mlr/tests/vendored.test.ts` and the lint and Prettier ignores for `packages/mlr`.
 3. Point the `mlrDocs` content collection and the logo import at the guides and logo in the installed package (or wherever step 5 above puts them).
 4. Run typecheck, unit tests, the build and the Playwright specs for the typing app. The app imports `decode`, `encode`, `spec` and `MlrError` from `@winmetta/mlr`, so no source change is expected. The platform's type-check is stricter than this repository's, so the published `.d.ts` files must pass it. Check this first.
