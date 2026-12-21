@@ -364,6 +364,7 @@
       "Aw:": ["ဩ"],
       "S": ["ဿ"],
       "adhipxpaayf": ["အဓိပ္ပာယ်"],
+      "hsokkhwaa": ["ဆုတ်ခွာ"],
       "Yin:": ["၎င်း"]
     },
     "fuzzySpecialWords": {
@@ -455,6 +456,9 @@
   "normalization": {
     "tallAaConsonants": ["ခ", "ဂ", "င", "ဒ", "ပ", "ဝ"],
     "tallAaBlockedByMedials": ["ျ", "ြ", "ွ", "ှ"],
+    "tallAaMedialPairs": ["ဒွ", "ခွ", "ဝှ"],
+    "tallAaAlsoAcceptedPairs": ["ငှ"],
+    "lexicalShortAa": ["အဓိပ္ပာယ်", "ဆုတ်ခွာ"],
     "tallAaMap": {
       "ာ": "ါ",
       "ော": "ေါ"

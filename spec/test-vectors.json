@@ -452,6 +452,30 @@
       "description": "Tall aa inside -auk"
     },
     {
+      "group": "tall-aa",
+      "mlr": "dwaa",
+      "unicode": "ဒွါ",
+      "description": "Tall aa after the pair ဒွ"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "thadxdhaa",
+      "unicode": "သဒ္ဓါ",
+      "description": "A stack takes the sign of its top consonant: tall after ဒ္ဓ"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "thamxpaa",
+      "unicode": "သမ္ပာ",
+      "description": "A stack takes the sign of its top consonant: short after မ္ပ"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "thikxkhaa",
+      "unicode": "သိက္ခာ",
+      "description": "Decided: the stack က္ခ takes the short ာ, where plain ခ takes the tall ါ"
+    },
+    {
       "group": "medials",
       "mlr": "kya",
       "unicode": "ကျ",
@@ -1167,6 +1191,18 @@
     },
     {
       "group": "words",
+      "mlr": "hsokkhwaa",
+      "unicode": "ဆုတ်ခွာ",
+      "description": "Special word: ဆုတ်ခွာ keeps the short ာ after the pair ခွ, which takes the tall one"
+    },
+    {
+      "group": "words",
+      "mlr": "hsok-khwaa",
+      "unicode": "ဆုတ်ခွါ",
+      "description": "The same letters with the tall ါ follow the rule; the separator stops the special word matching"
+    },
+    {
+      "group": "words",
       "mlr": "adhipxpaa-yf",
       "unicode": "အဓိပ္ပါယ်",
       "description": "The same letters with the tall ါ follow the rule; the separator stops the special word matching"
@@ -1625,6 +1661,22 @@
         "description": "ordinary word"
       },
       {
+        "unicode": "သိက္ခာ",
+        "description": "short aa after the stack က္ခ (decided)"
+      },
+      {
+        "unicode": "ဒွါရ ခွါ ဇိဝှါ",
+        "description": "tall aa after the pairs ဒွ ခွ ဝှ"
+      },
+      {
+        "unicode": "သဒ္ဓါ သမ္ပာ",
+        "description": "a stack takes the sign of its top consonant: tall after ဒ္ဓ, short after မ္ပ"
+      },
+      {
+        "unicode": "အဓိပ္ပာယ်",
+        "description": "Burmese lexical exception: the short aa stays after ပ္ပ"
+      },
+      {
         "unicode": "အက်ပ် ဝက်ဘ်ဆိုက်",
         "description": "loanwords: a second final after the first"
       },
@@ -1795,6 +1847,39 @@
         ]
       },
       {
+        "unicode": "သမ္ပါ",
+        "description": "tall aa after the stack မ္ပ, whose top consonant takes the short one",
+        "issues": [
+          {
+            "index": 4,
+            "length": 1,
+            "code": "tall-aa"
+          }
+        ]
+      },
+      {
+        "unicode": "သဒ္ဓာ",
+        "description": "short aa after the stack ဒ္ဓ, whose top consonant takes the tall one",
+        "issues": [
+          {
+            "index": 4,
+            "length": 1,
+            "code": "tall-aa"
+          }
+        ]
+      },
+      {
+        "unicode": "သိက္ခါ",
+        "description": "tall aa after the stack က္ခ, which takes the short one",
+        "issues": [
+          {
+            "index": 5,
+            "length": 1,
+            "code": "tall-aa"
+          }
+        ]
+      },
+      {
         "unicode": "ကါ",
         "description": "tall aa after a consonant that takes the short one",
         "issues": [
@@ -1806,8 +1891,19 @@
         ]
       },
       {
-        "unicode": "ဒွါ",
-        "description": "tall aa after a medial",
+        "unicode": "ဒွာ",
+        "description": "short aa after ဒွ, which takes the tall one",
+        "issues": [
+          {
+            "index": 2,
+            "length": 1,
+            "code": "tall-aa"
+          }
+        ]
+      },
+      {
+        "unicode": "ချါ",
+        "description": "tall aa after a medial other than the pairs ဒွ ခွ ဝှ",
         "issues": [
           {
             "index": 2,
