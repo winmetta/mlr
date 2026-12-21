@@ -84,6 +84,11 @@ Open vowels:
 
 **Tall `ါ`** (U+102B): `ာ` (U+102C) becomes `ါ`, also inside `ော`, `ောင်` and `ောက်`, after ခ ဂ င ဒ ပ ဝ when no medial is present. So `aa` is ါ there (`khaa` ခါ, `paa` ပါ, `waa` ဝါ), and ာ otherwise (`kaa` ကာ, `kyaa` ကျာ).
 
+- **Rule.** Only these six base consonants take the tall form: `ခ ဂ င ဒ ပ ဝ`, with no medial (`ခါ ဂါ ငါ ဒါ ပါ ဝါ`, `ခေါ ခေါ် ဒေါ် ပေါင်း`). If any medial (`ျ ြ ွ ှ`) is attached, the short ာ is used, also with ေ (`ချာ ခြာ ခွာ ပျာ ပြာ ဖွာ`, `ချော ခြောက် ပျော် ပြော နှောက်`). Every other consonant takes the short ာ (`တာ ကာ အာ မာ`). The ha-hto `ှ` counts as a medial (`ငှာ`).
+- **Same sound.** ါ and ာ are one vowel; the choice is only spelling. The tall form is the convention for these round-topped letters, where the short ာ joined to them is hard to read.
+- **Not included.** `ဓ` takes the short ာ (`ဓာတ်`, `ဓာတု`): in the English–Myanmar dictionary data and the Pāḷi–Myanmar dictionaries, a plain `ဓ` is followed by the short ာ about 2,500 times (`ဓာတ်`, `ဓာတု`) and never by the tall ါ. `ဓါ` appears only after the stack `ဒ္ဓ` (`သဒ္ဓါ`).
+- **Stacks are open.** The rule above says nothing about a stacked consonant (virama ္), and the codec and `validate` do not agree on it: `encode` writes the tall form after a stack whose last consonant is one of the six (`thikxkhaa` is သိက္ခါ, and `သိက္ခာ` is refused as non-canonical), while `validate` accepts either form after any stack. A sample of the printed Sixth Synod books (Tesseract reading of one volume against the CST text, about 363 lines, not human-checked) is the only evidence so far: plain `ဒ` is tall in print (55 of 55) where VRI text writes it short; `က္ခ` is short in print (`သိက္ခာ`, 15 of 15) where VRI text writes it tall; `ပ္ပ` and the kinzi `င်္ခ` are tall in both; `တ္တ န္န စ္စ ဇ္ဇ သ္မ ဗ္ဘ ဇ္ဈ စ္ဆ န္တ` are short in both. Plain `င` and the stack `ဒ္ဓ` have no samples. A person still has to check crops of the print before this is settled, so MLR keeps its current behaviour after a stack for now.
+
 ## 4. Medials and ha-hto
 
 The keys are unchanged: `y` ျ, `r` ြ, `w` ွ, `yw` ျွ, `rw` ြွ after the consonant, and `h` ှ typed before it (`hm`, `hn`, `hl`, `hng`, `hny`, `sh`, `shw`, `hmy` …, `hY` ဟျ, `hW` ဟွ). Each still needs a vowel letter: `kya` is ကျ, `kyaa` is ကျာ, `hma` is မှ, `hmaa` is မှာ, `shwe` is ရွှေ. Canonical Unicode order is unchanged from v1.
@@ -197,7 +202,7 @@ A syllable is read left to right with no backtracking, in canonical storage orde
 - **Vowel signs** come in the order ေ, ိ/ီ, ု/ူ, ဲ, ံ, ာ/ါ. Only these sequences occur: none, `ေ`, `ော`, `ိ`, `ီ`, `ု`, `ူ`, `ို`, `ဲ`, `ံ`, `ိံ`, `ုံ`, `ာ`. The asat may sit on `ော` itself (`ကော်`).
 - **A final** is a consonant, optionally a medial (`ချ်` in loanwords), a dot below and the asat, then an optional visarga (`ကန့်`, `ကန်း`). It is not a final when a stack mark follows: `င်္` before a consonant is a kinzi that starts the next syllable.
 - **Loanwords** put more than one final in a row (`အက်ပ်`) or a final after a tone (`ဘေ့စ်`, `ဆော့ဖ်ဝဲ`), and `ကျွန်ုပ်` has ု between two finals. All are accepted.
-- **Tall aa:** ါ after ခ ဂ င ဒ ပ ဝ when no medial is present, ာ everywhere else (§3). It is not checked after a stack, because the standard spelling depends on the word (`သဒ္ဒါ` is tall, `အဓိပ္ပာယ်` is short).
+- **Tall aa:** ါ after ခ ဂ င ဒ ပ ဝ when no medial is present, ာ everywhere else (§3). It is not checked after a stack, because the standard spelling depends on the word and the print (`သဒ္ဒါ` is tall, `အဓိပ္ပာယ်` is short); see the open question in §3.
 - **Alone:** independent vowels, `ဿ`, `၌ ၍ ၏`, `၎င်း`, digits and punctuation.
 
 An issue has one of four codes: `unexpected` (a mark with nothing valid to attach to, repeated, or out of order; neighbouring ones are one issue), `vowel-combination`, `tall-aa` and `unsupported`.

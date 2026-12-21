@@ -224,6 +224,84 @@ describe("MLR Spec Conformance", () => {
     });
   });
 
+  describe("7b. Tall ါ versus short ာ: the rule and each exception", () => {
+    const TALL = ["ခ", "ဂ", "င", "ဒ", "ပ", "ဝ"];
+    const MEDIALS = ["ျ", "ြ", "ွ", "ှ"];
+    const consonants = Array.from({ length: 33 }, (_, i) => String.fromCodePoint(0x1000 + i));
+    const others = [...consonants.filter((c) => !TALL.includes(c)), "အ"];
+
+    it("the six base consonants take the tall form, also with ေ and an asat", () => {
+      for (const c of TALL) {
+        expect(decode(encode(`${c}ါ`)), c).toBe(`${c}ါ`);
+        expect(decode(encode(`${c}ေါ်`)), c).toBe(`${c}ေါ်`);
+        expect(validate(`${c}ါ`), c).toEqual([]);
+        expect(validate(`${c}ေါ်`), c).toEqual([]);
+        expect(validate(`${c}ာ`).map((i) => i.code), c).toEqual(["tall-aa"]);
+      }
+    });
+
+    it("any one medial gives the short form, also with ေ", () => {
+      for (const c of TALL) {
+        for (const m of MEDIALS) {
+          for (const tail of ["ာ", "ော", "ော်"]) {
+            const text = `${c}${m}${tail}`;
+            expect(validate(text), text).toEqual([]);
+            expect(validate(text.replace("ာ", "ါ")).map((i) => i.code), text).toEqual(["tall-aa"]);
+            // A few medial pairs (such as ခှ) have no MLR key; the rule is still checked above.
+            let mlr: string | undefined;
+            try {
+              mlr = encode(text);
+            } catch (error) {
+              expect(error).toBeInstanceOf(MlrError);
+            }
+            if (mlr !== undefined) expect(decode(mlr), text).toBe(text);
+          }
+        }
+      }
+    });
+
+    it("pins the printed examples", () => {
+      for (const word of ["ချာ", "ခြာ", "ခွာ", "ပျာ", "ပြာ", "ဖွာ", "ချော", "ခြောက်", "ပျော်", "ပြော", "နှောက်", "ဒေါ်", "ခေါ်", "ပေါင်း", "ငါ", "ဝါ"]) {
+        expect(validate(word), word).toEqual([]);
+        expect(decode(encode(word)), word).toBe(word);
+      }
+    });
+
+    it("every other consonant takes the short form, and refuses the tall one", () => {
+      for (const c of others) {
+        expect(decode(encode(`${c}ာ`)), c).toBe(`${c}ာ`);
+        expect(decode(encode(`${c}ော`)), c).toBe(`${c}ော`);
+        expect(validate(`${c}ာ`), c).toEqual([]);
+        expect(validate(`${c}ါ`).map((i) => i.code), c).toEqual(["tall-aa"]);
+        expect(() => encode(`${c}ါ`), c).toThrow(MlrError);
+      }
+    });
+
+    it("ဓ is not a tall consonant: it takes the short form", () => {
+      expect(decode("dhaa")).toBe("ဓာ");
+      expect(encode("ဓာတ်")).toBe("dhaatf");
+      expect(validate("ဓာတ်")).toEqual([]);
+      expect(validate("ဓါ").map((i) => i.code)).toEqual(["tall-aa"]);
+      expect(() => encode("ဓါ")).toThrow(MlrError);
+    });
+
+    it("the IME suggests the tall form after the six and the short form after a medial", () => {
+      expect(suggestUnicodes("khaa")).toContain("ခါ");
+      expect(suggestUnicodes("khaa")).not.toContain("ခာ");
+      expect(suggestUnicodes("pyaa")).toContain("ပျာ");
+      expect(suggestUnicodes("hngaa")).toContain("ငှာ");
+    });
+
+    // Provisional: the rule for stacks is an open question (spec §3). These pin what the code does
+    // today, so a change is deliberate. Do not read them as the settled spelling rule.
+    it("after a stack, encode follows the last consonant and validate accepts both forms (provisional)", () => {
+      expect(encode("သိက္ခါ")).toBe("thikxkhaa");
+      expect(() => encode("သိက္ခာ")).toThrow(MlrError);
+      expect(validate("သိက္ခာ")).toEqual([]);
+      expect(validate("သိက္ခါ")).toEqual([]);
+    });
+  });
+
   describe("8. Literal text escape {...}", () => {
     it.each(vectors.literalDecode)("decodes $mlr ($description)", ({ mlr, unicode }) => {
       expect(decode(mlr)).toBe(unicode);
