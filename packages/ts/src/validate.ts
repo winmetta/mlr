@@ -151,14 +151,16 @@ class Scanner {
     if (this.startsKinzi()) this.pos += 3;
     let base = this.text[this.pos];
     let stacked = false;
+    let kaStack = false;
     this.pos += 1;
     while (this.peek() === VIRAMA && isConsonant(this.peek(1))) {
       stacked = true;
+      kaStack = base === "က" && this.text[this.pos + 1] === "ခ";
       base = this.text[this.pos + 1];
       this.pos += 2;
     }
     const hasMedial = this.medials();
-    this.vowel(base, hasMedial, stacked);
+    this.vowel(base, hasMedial, stacked, kaStack);
     this.coda();
   }
 
@@ -171,7 +173,7 @@ class Scanner {
     return [...read].some((m) => MEDIAL_CHARS.has(m));
   }
 
-  private vowel(base: string, hasMedial: boolean, stacked: boolean): void {
+  private vowel(base: string, hasMedial: boolean, stacked: boolean, kaStack: boolean): void {
     const start = this.pos;
     let rank = 0;
     let signs = "";
@@ -182,7 +184,7 @@ class Scanner {
       signs += this.peek();
       this.pos += 1;
     }
-    if (!stacked) this.checkAa(base, hasMedial);
+    if (!stacked || kaStack) this.checkAa(base, hasMedial, kaStack);
     const plain = signs.replace(VOWEL_TALL_AA, VOWEL_AA);
     if (!VOWEL_SEQUENCES.has(plain)) {
       this.issues.add(start, signs.length, "vowel-combination", `The vowel signs ${signs} do not occur together`);
@@ -192,17 +194,18 @@ class Scanner {
   }
 
   /**
-   * ါ after a round consonant with no medial, ာ everywhere else (spec §3). Not checked after a
-   * stack: the standard spelling depends on the word (`သဒ္ဒါ` is tall, `အဓိပ္ပာယ်` short).
+   * ါ after a round consonant with no medial, ာ everywhere else (spec §3). After the stack `က္ခ`
+   * the short ာ is required (`သိက္ခာ`). Other stacks are not checked: that rule is still open
+   * (`သဒ္ဒါ` is tall, `အဓိပ္ပာယ်` short).
    */
-  private checkAa(base: string, hasMedial: boolean): void {
+  private checkAa(base: string, hasMedial: boolean, kaStack: boolean): void {
     const aa = this.text[this.pos - 1];
     if (aa !== VOWEL_AA && aa !== VOWEL_TALL_AA) return;
-    const wantTall = TALL_AA_CONSONANTS.has(base) && !hasMedial;
+    const wantTall = TALL_AA_CONSONANTS.has(base) && !hasMedial && !kaStack;
     if (wantTall && aa === VOWEL_AA) {
       this.issues.add(this.pos - 1, 1, "tall-aa", `After ${base} write the tall ${VOWEL_TALL_AA}, not ${VOWEL_AA}`);
     } else if (!wantTall && aa === VOWEL_TALL_AA) {
-      const why = hasMedial ? "a medial" : `${base}`;
+      const why = hasMedial ? "a medial" : kaStack ? "the stack က္ခ" : `${base}`;
       this.issues.add(this.pos - 1, 1, "tall-aa", `After ${why} write ${VOWEL_AA}, not the tall ${VOWEL_TALL_AA}`);
     }
   }

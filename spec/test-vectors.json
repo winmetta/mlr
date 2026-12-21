@@ -452,6 +452,12 @@
       "description": "Tall aa inside -auk"
     },
     {
+      "group": "tall-aa",
+      "mlr": "thikxkhaa",
+      "unicode": "သိက္ခာ",
+      "description": "Decided: the stack က္ခ takes the short ာ, where plain ခ takes the tall ါ"
+    },
+    {
       "group": "medials",
       "mlr": "kya",
       "unicode": "ကျ",
@@ -1625,6 +1631,10 @@
         "description": "ordinary word"
       },
       {
+        "unicode": "သိက္ခာ",
+        "description": "short aa after the stack က္ခ (decided)"
+      },
+      {
         "unicode": "အက်ပ် ဝက်ဘ်ဆိုက်",
         "description": "loanwords: a second final after the first"
       },
@@ -1789,6 +1799,17 @@
         "issues": [
           {
             "index": 1,
+            "length": 1,
+            "code": "tall-aa"
+          }
+        ]
+      },
+      {
+        "unicode": "သိက္ခါ",
+        "description": "tall aa after the stack က္ခ, which takes the short one",
+        "issues": [
+          {
+            "index": 5,
             "length": 1,
             "code": "tall-aa"
           }

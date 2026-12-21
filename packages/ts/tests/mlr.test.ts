@@ -292,14 +292,27 @@ describe("MLR Spec Conformance", () => {
       expect(suggestUnicodes("hngaa")).toContain("ငှာ");
     });
 
-    // Provisional: the stack rule is mostly open (spec §3). The `က္ခ` decision (short ာ, သိက္ခာ) is not
-    // implemented yet, so these pin what the code does today and a change is deliberate. Do not read
-    // them as the spelling rule.
-    it("after a stack, encode follows the last consonant and validate accepts both forms (provisional)", () => {
-      expect(encode("သိက္ခါ")).toBe("thikxkhaa");
-      expect(() => encode("သိက္ခာ")).toThrow(MlrError);
+    it("the stack က္ခ takes the short ာ (decided: သိက္ခာ); plain ဒ stays tall", () => {
+      expect(encode("သိက္ခာ")).toBe("thikxkhaa");
+      expect(decode("thikxkhaa")).toBe("သိက္ခာ");
+      expect(decode("sakxkhaa")).toBe("စက္ခာ");
+      expect(decode("thikxkhaw")).toBe("သိက္ခော်");
+      expect(() => encode("သိက္ခါ")).toThrow(MlrError);
       expect(validate("သိက္ခာ")).toEqual([]);
-      expect(validate("သိက္ခါ")).toEqual([]);
+      expect(validate("သိက္ခါ").map((i) => i.code)).toEqual(["tall-aa"]);
+      expect(suggestUnicodes("thikxkhaa")).toEqual(["သိက္ခာ"]);
+      expect(encode("ဒါ")).toBe("daa");
+      expect(validate("ဒါ")).toEqual([]);
+    });
+
+    // Provisional: every other stack is still open (spec §3). These pin what the code does today
+    // (the plain rule on the last consonant), so a change is deliberate. Do not read them as a spelling rule.
+    it("after any other stack, encode follows the last consonant and validate accepts both forms (provisional)", () => {
+      expect(encode("အဓိပ္ပါယ်")).toBe("adhipxpaa-yf");
+      expect(decode("thakxkhaa")).toBe("သက္ခာ");
+      expect(decode("mangxkhaa")).toBe("မင်္ခါ");
+      expect(validate("သဒ္ဒါ")).toEqual([]);
+      expect(validate("သဒ္ဒာ")).toEqual([]);
     });
   });
 
