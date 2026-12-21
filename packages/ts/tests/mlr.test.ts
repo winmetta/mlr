@@ -240,9 +240,14 @@ describe("MLR Spec Conformance", () => {
       }
     });
 
-    it("any one medial gives the short form, also with ေ", () => {
+    // Decided (spec §3): ဒွ ခွ ဝှ take the tall form, but the codec does not implement that yet, so
+    // the loops below leave them out and the provisional test at the end pins today's behaviour.
+    const TALL_PAIRS = new Set(["ဒွ", "ခွ", "ဝှ"]);
+
+    it("any other medial gives the short form, also with ေ", () => {
       for (const c of TALL) {
         for (const m of MEDIALS) {
+          if (TALL_PAIRS.has(c + m)) continue;
           for (const tail of ["ာ", "ော", "ော်"]) {
             const text = `${c}${m}${tail}`;
             expect(validate(text), text).toEqual([]);
@@ -305,8 +310,20 @@ describe("MLR Spec Conformance", () => {
       expect(validate("ဒါ")).toEqual([]);
     });
 
-    // Provisional: every other stack is still open (spec §3). These pin what the code does today
-    // (the plain rule on the last consonant), so a change is deliberate. Do not read them as a spelling rule.
+    // Provisional: the codec does not implement the whole decided rule yet (spec §3, "Implementation
+    // status"). These pin what the code does today, so a change is deliberate. They are NOT the
+    // spelling rule: the decided spelling is tall after ဒွ ခွ ဝှ ဒ္ဓ ပ္ဖ ဂ္ဃ and short after မ္ပ.
+    it("pins today's gaps against the decided rule (provisional)", () => {
+      for (const word of ["ဒွာ", "ခွာ", "ဝှာ"]) {
+        expect(validate(word), word).toEqual([]);
+        expect(validate(word.replace("ာ", "ါ")).map((i) => i.code), word).toEqual(["tall-aa"]);
+        expect(decode(encode(word)), word).toBe(word);
+      }
+      expect(() => encode("သဒ္ဓါ")).toThrow(MlrError);
+      expect(decode(encode("သဒ္ဓာ"))).toBe("သဒ္ဓာ");
+      expect(() => encode("သမ္ပာ")).toThrow(MlrError);
+    });
+
     it("after any other stack, encode follows the last consonant and validate accepts both forms (provisional)", () => {
       expect(encode("အဓိပ္ပါယ်")).toBe("adhipxpaa-yf");
       expect(decode("thakxkhaa")).toBe("သက္ခာ");
