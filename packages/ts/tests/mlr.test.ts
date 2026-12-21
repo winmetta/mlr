@@ -292,8 +292,9 @@ describe("MLR Spec Conformance", () => {
       expect(suggestUnicodes("hngaa")).toContain("ငှာ");
     });
 
-    // Provisional: the rule for stacks is an open question (spec §3). These pin what the code does
-    // today, so a change is deliberate. Do not read them as the settled spelling rule.
+    // Provisional: the stack rule is mostly open (spec §3). The `က္ခ` decision (short ာ, သိက္ခာ) is not
+    // implemented yet, so these pin what the code does today and a change is deliberate. Do not read
+    // them as the spelling rule.
     it("after a stack, encode follows the last consonant and validate accepts both forms (provisional)", () => {
       expect(encode("သိက္ခါ")).toBe("thikxkhaa");
       expect(() => encode("သိက္ခာ")).toThrow(MlrError);
