@@ -310,6 +310,17 @@ describe("MLR Spec Conformance", () => {
       expect(validate("ဒါ")).toEqual([]);
     });
 
+    it("အဓိပ္ပာယ် is a Burmese lexical exception: the short ာ stays after the tall stack ပ္ပ (decided)", () => {
+      expect(encode("အဓိပ္ပာယ်")).toBe("adhipxpaayf");
+      expect(decode("adhipxpaayf")).toBe("အဓိပ္ပာယ်");
+      expect(validate("အဓိပ္ပာယ်")).toEqual([]);
+      // In Pāḷi the rule applies: the tall form is written with the separator.
+      expect(encode("အဓိပ္ပါယ်")).toBe("adhipxpaa-yf");
+      expect(decode("adhipxpaa-yf")).toBe("အဓိပ္ပါယ်");
+      expect(validate("အဓိပ္ပါယ်")).toEqual([]);
+      expect(encode("သပ္ပါယ")).toBe("thapxpaaya");
+    });
+
     // Provisional: the codec does not implement the whole decided rule yet (spec §3, "Implementation
     // status"). These pin what the code does today, so a change is deliberate. They are NOT the
     // spelling rule: the decided spelling is tall after ဒွ ခွ ဝှ ဒ္ဓ ပ္ဖ ဂ္ဃ and short after မ္ပ.
@@ -325,7 +336,6 @@ describe("MLR Spec Conformance", () => {
     });
 
     it("after any other stack, encode follows the last consonant and validate accepts both forms (provisional)", () => {
-      expect(encode("အဓိပ္ပါယ်")).toBe("adhipxpaa-yf");
       expect(decode("thakxkhaa")).toBe("သက္ခာ");
       expect(decode("mangxkhaa")).toBe("မင်္ခါ");
       // Only က္ခ is decided: the other consonants after က္ keep the plain rule.
