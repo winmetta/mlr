@@ -323,7 +323,8 @@ describe("MLR Spec Conformance", () => {
 
     // Provisional: the codec does not implement the whole decided rule yet (spec §3, "Implementation
     // status"). These pin what the code does today, so a change is deliberate. They are NOT the
-    // spelling rule: the decided spelling is tall after ဒွ ခွ ဝှ ဒ္ဓ ပ္ဖ ဂ္ဃ and short after မ္ပ.
+    // spelling rule: the decided rule looks at the TOP consonant of a stack, so the spelling is tall
+    // after ဒ္ဓ ပ္ဖ ဂ္ဃ and ဒွ ခွ ဝှ, and short after မ္ပ န္ဒ.
     it("pins today's gaps against the decided rule (provisional)", () => {
       for (const word of ["ဒွာ", "ခွာ", "ဝှာ"]) {
         expect(validate(word), word).toEqual([]);
@@ -333,6 +334,7 @@ describe("MLR Spec Conformance", () => {
       expect(() => encode("သဒ္ဓါ")).toThrow(MlrError);
       expect(decode(encode("သဒ္ဓာ"))).toBe("သဒ္ဓာ");
       expect(() => encode("သမ္ပာ")).toThrow(MlrError);
+      expect(() => encode("သန္ဒာ")).toThrow(MlrError);
     });
 
     it("after any other stack, encode follows the last consonant and validate accepts both forms (provisional)", () => {
