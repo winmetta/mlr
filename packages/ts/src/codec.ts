@@ -214,8 +214,8 @@ function matchRhymeAt(str: string, pos: number): RhymeDecodeEntry | null {
  * `ခ` after the stack `က္` takes the short ာ (`သိက္ခာ`), not the tall ါ of the plain rule. This is the
  * one stack decided so far (spec §3); every other stack keeps the plain rule for now.
  */
-function afterKaStack(out: string): boolean {
-  return out.endsWith(`\u1000${VIRAMA}`);
+function afterKaStack(out: string, syllable: string): boolean {
+  return syllable.startsWith("ခ") && out.endsWith(`\u1000${VIRAMA}`);
 }
 
 function decodeConsonantOnsetAt(mlr: string, pos: number): DecodeStep | null {
@@ -385,7 +385,7 @@ export function decode(mlr: string): string {
     const step: DecodeStep | null =
       decodeConsonantOnsetAt(mlr, i) ?? decodeVowelInitialAt(mlr, i, afterA);
     if (step) {
-      out += afterKaStack(out) ? normalizeTallAaToShort(step.unicode) : step.unicode;
+      out += afterKaStack(out, step.unicode) ? normalizeTallAaToShort(step.unicode) : step.unicode;
       i = step.nextPos;
       afterA = step.endsInA === true;
       continue;

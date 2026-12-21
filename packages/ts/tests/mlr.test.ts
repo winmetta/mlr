@@ -311,6 +311,10 @@ describe("MLR Spec Conformance", () => {
       expect(encode("အဓိပ္ပါယ်")).toBe("adhipxpaa-yf");
       expect(decode("thakxkhaa")).toBe("သက္ခာ");
       expect(decode("mangxkhaa")).toBe("မင်္ခါ");
+      // Only က္ခ is decided: the other consonants after က္ keep the plain rule.
+      for (const c of ["ဂ", "ဒ", "ပ", "ဝ"]) {
+        expect(decode(encode(`က္${c}ါ`)), c).toBe(`က္${c}ါ`);
+      }
       expect(validate("သဒ္ဒါ")).toEqual([]);
       expect(validate("သဒ္ဒာ")).toEqual([]);
     });
