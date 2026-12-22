@@ -201,12 +201,12 @@ class Scanner {
   /**
    * The aa sign takes the form that suits the letter it sits next to (spec §3): ါ after ခ ဂ င ဒ ပ ဝ,
    * ာ after every other letter. For a stack that letter is the top consonant; for a kinzi, the
-   * consonant under it. Any medial gives ာ, except the pairs ဒွ ခွ ဝှ, which take ါ.
+   * consonant under it. Any medial gives ာ, except the pairs ဒွ ခွ ဝှ, which take ါ (not under a stack).
    */
   private checkAa(letter: string, medials: string, stacked: boolean): void {
     const aa = this.text[this.pos - 1];
     if (aa !== VOWEL_AA && aa !== VOWEL_TALL_AA) return;
-    // A medial after a stack is not covered by the rule yet: it gives the short form.
+    // Under a stack a medial sits on the bottom consonant and gives the short form, with no pair exception (spec §3).
     const wantTall = stacked ? medials === "" && takesTallAa(letter) : takesTallAa(letter, medials);
     if (wantTall && aa === VOWEL_AA) {
       this.issues.add(this.pos - 1, 1, "tall-aa", `After ${letter} write the tall ${VOWEL_TALL_AA}, not ${VOWEL_AA}`);

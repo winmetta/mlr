@@ -122,7 +122,8 @@ export const MEDIAL_CHARS = new Set(spec.normalization.tallAaBlockedByMedials);
 export const TALL_AA_MEDIAL_PAIRS = new Set(spec.normalization.tallAaMedialPairs);
 /**
  * Consonant + medial pairs that take the short ာ by default, where `validate` also accepts the tall
- * ါ (`ငှာ` is the default spelling, `ငှါ` is accepted). `encode` and `decode` write only the default.
+ * ါ (`ငှာ` is the default spelling, `ငှါ` is accepted). `hngaa` decodes to the default; the tall
+ * spelling has its own whole-word key, `hngaav`, which `encode` writes.
  */
 export const TALL_AA_ALSO_ACCEPTED_PAIRS = new Set(spec.normalization.tallAaAlsoAcceptedPairs);
 /** Burmese words that keep the short ာ against the rule (spec §3, lexical exceptions). */

@@ -45,7 +45,7 @@ mlr/
 │   ├── logo.svg                # The MLR logo
 │   └── my/                     # Burmese (မြန်မာ) translations of all four pages
 ├── spec/
-│   ├── SPEC.md                 # Human-readable standard (v2.0.0)
+│   ├── SPEC.md                 # Human-readable standard (v2.1.0)
 │   ├── mlr-spec.json           # Machine-readable lookup & normalization tables
 │   ├── test-vectors.json       # Language-agnostic conformance test vectors
 ├── packages/
