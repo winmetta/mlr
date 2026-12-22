@@ -13,7 +13,7 @@ After the first public release: the spec is settled, the Burmese guides have had
 ## What is already in place
 
 - `packages/ts/package.json` is not private, builds to `dist/` (JavaScript plus `.d.ts`), points `exports` at `dist`, limits `files` to `dist`, `docs`, `spec`, `README.md` and `LICENSE`, has `publishConfig.access: "public"`, and has `repository` with `directory: "packages/ts"`. `prepack` copies the README, LICENSE, guides and logo and builds.
-- The first release was `1.0.0` (2026-12-16), the same as the spec. A package-only release such as `1.0.1` raises only the package version. `2.0.0` (2026-12-21) changed the tall and short aa rule, which breaks existing MLR text, so it raises the spec and the package together.
+- The first release was `1.0.0` (2026-12-16), the same as the spec. A package-only release such as `1.0.1` raises only the package version. `2.0.0` (2026-12-21) changed the tall and short aa rule, which breaks existing MLR text, so it raises the spec and the package together. `2.1.0` (2026-12-21) added the `hngaav` key and decided a stack followed by a medial, which changes no existing MLR text, so it is a minor version of both.
 
 ## Steps in this repository
 
@@ -26,7 +26,7 @@ After the first public release: the spec is settled, the Burmese guides have had
 
 ## Steps in the platform repository (after the first release)
 
-1. Add `"@winmetta/mlr": "^2.0.0"` to `apps/web/package.json` and remove the workspace package `packages/mlr`.
+1. Add `"@winmetta/mlr": "^2.1.0"` to `apps/web/package.json` and remove the workspace package `packages/mlr`.
 2. Delete `scripts/sync-mlr.mjs`, the `mlr:sync` and `mlr:check` scripts, `packages/mlr/VENDORED.json`, `packages/mlr/tests/vendored.test.ts` and the lint and Prettier ignores for `packages/mlr`.
 3. Point the `mlrDocs` content collection and the logo import at the guides and logo in the installed package (or wherever step 5 above puts them).
 4. Run typecheck, unit tests, the build and the Playwright specs for the typing app. The app imports `decode`, `encode`, `spec` and `MlrError` from `@winmetta/mlr`, so no source change is expected. The platform's type-check is stricter than this repository's, so the published `.d.ts` files must pass it. Check this first.
