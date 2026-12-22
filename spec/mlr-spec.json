@@ -2,7 +2,7 @@
   "meta": {
     "name": "MLR",
     "fullName": "Myanmar Lossless Romanization",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "vowelCarrier": "အ",
     "syllableSeparator": "-",
     "toneModifiers": {
@@ -365,6 +365,7 @@
       "S": ["ဿ"],
       "adhipxpaayf": ["အဓိပ္ပာယ်"],
       "hsokkhwaa": ["ဆုတ်ခွာ"],
+      "hngaav": ["ငှါ"],
       "Yin:": ["၎င်း"]
     },
     "fuzzySpecialWords": {

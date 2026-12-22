@@ -367,7 +367,13 @@ describe("MLR Spec Conformance", () => {
       expect(decode("hngaa")).toBe("ငှာ");
       expect(validate("ငှာ")).toEqual([]);
       expect(validate("ငှါ")).toEqual([]);
-      expect(() => encode("ငှါ")).toThrow(MlrError);
+      // The tall spelling has its own whole-word key, so `encode` and `decode` can write it.
+      expect(encode("ငှါ")).toBe("hngaav");
+      expect(decode("hngaav")).toBe("ငှါ");
+      expect(encode("ငှာ")).toBe("hngaa");
+      for (const text of ["ကန်ငှါ", "ငှါငှာ", "မငှါ", "ငှါ ငှာ", "ငှါပါ"]) {
+        expect(decode(encode(text)), text).toBe(text);
+      }
       for (const word of ["ငြာ", "ငြား"]) {
         expect(validate(word), word).toEqual([]);
         expect(codes(word.replace("ာ", "ါ")), word).toEqual(["tall-aa"]);
@@ -388,8 +394,28 @@ describe("MLR Spec Conformance", () => {
       expect(codes("ခွာ")).toEqual(["tall-aa"]);
     });
 
-    it("a stack followed by a medial gives the short form (not covered by the rule yet)", () => {
-      expect(codes("ပ္ပျာ")).toEqual([]);
+    it("a stack followed by a medial gives the short form, whatever the top letter", () => {
+      // The medial sits on the bottom consonant, and the printed books write န္တွ short (124 of 124).
+      const cases: [string, string][] = [
+        ["သန္တွာ", "thanxtwaa"],
+        ["သန္တျာ", "thanxtyaa"],
+        ["သက္ခွာ", "thakxkhwaa"],
+        ["ပ္ပျာ", "pxpyaa"],
+        ["သဒ္ဒွာ", "thadxdwaa"],
+        ["သပ္ပြာ", "thapxpraa"],
+      ];
+      for (const [text, key] of cases) {
+        expect(decode(key), key).toBe(text);
+        expect(encode(text), text).toBe(key);
+        expect(validate(text), text).toEqual([]);
+        expect(codes(text.replace("ာ", "ါ")), text).toEqual(["tall-aa"]);
+      }
+      // A kinzi is not a stack: the consonant under it decides, and a medial still gives short.
+      expect(decode("thangxchyaa")).toBe("သင်္ချာ");
+      expect(codes("သင်္ချါ")).toEqual(["tall-aa"]);
+      // The IME restyles after the stack key the same way.
+      expect(suggestUnicodes("thanxtwaa")).toContain("သန္တွာ");
+      expect(suggestUnicodes("thadxdwaa")).not.toContain("သဒ္ဒွါ");
     });
   });
 

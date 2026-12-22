@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "roundTrip": [
     {
       "group": "consonant-syllables",
@@ -1203,6 +1203,24 @@
     },
     {
       "group": "words",
+      "mlr": "hngaav",
+      "unicode": "ငှါ",
+      "description": "Special key: the tall ငှါ, which validate accepts; hngaa is the default short ငှာ"
+    },
+    {
+      "group": "words",
+      "mlr": "hngaa",
+      "unicode": "ငှာ",
+      "description": "The default short ငှာ"
+    },
+    {
+      "group": "words",
+      "mlr": "thanxtwaa",
+      "unicode": "သန္တွာ",
+      "description": "A stack followed by a medial gives the short ာ (the printed books write န္တွ short)"
+    },
+    {
+      "group": "words",
       "mlr": "adhipxpaa-yf",
       "unicode": "အဓိပ္ပါယ်",
       "description": "The same letters with the tall ါ follow the rule; the separator stops the special word matching"
@@ -1669,6 +1687,14 @@
         "description": "tall aa after the pairs ဒွ ခွ ဝှ"
       },
       {
+        "unicode": "ငှာ ငှါ",
+        "description": "ငှာ is the default and the tall ငှါ is also accepted"
+      },
+      {
+        "unicode": "သန္တွာ သဒ္ဒွာ",
+        "description": "short aa after a stack followed by a medial"
+      },
+      {
         "unicode": "သဒ္ဓါ သမ္ပာ",
         "description": "a stack takes the sign of its top consonant: tall after ဒ္ဓ, short after မ္ပ"
       },
@@ -1871,6 +1897,17 @@
       {
         "unicode": "သိက္ခါ",
         "description": "tall aa after the stack က္ခ, which takes the short one",
+        "issues": [
+          {
+            "index": 5,
+            "length": 1,
+            "code": "tall-aa"
+          }
+        ]
+      },
+      {
+        "unicode": "သန္တွါ",
+        "description": "tall aa after a stack followed by a medial, which takes the short one",
         "issues": [
           {
             "index": 5,
