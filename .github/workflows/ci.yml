@@ -31,7 +31,7 @@ jobs:
           cache-dependency-path: packages/ts/package-lock.json
       # The check tools pinned in mise.toml (actionlint, gitleaks, lefthook, markdownlint-cli2, prettier).
       - name: Install the check tools
-        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
       - run: npm ci
         working-directory: packages/ts
       # Markdown lint and format, actionlint and the type check, on every file instead of the staged ones.
